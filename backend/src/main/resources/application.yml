@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: recettes-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/recettes}
+    username: ${DB_USERNAME:recettes}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
