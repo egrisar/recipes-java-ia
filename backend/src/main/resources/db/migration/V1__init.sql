@@ -1,0 +1,3 @@
+-- V1 : migration initiale du lot 1.
+-- Volontairement vide de tables métier : le schéma du carnet de recettes est
+-- introduit aux lots 2 et 3. Cette migration valide la chaîne Flyway.
