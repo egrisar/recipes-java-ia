@@ -1,0 +1,31 @@
+# Général
+.DS_Store
+*.log
+.env
+!.env.example
+
+# Node / Angular / Ionic
+node_modules/
+dist/
+.angular/
+www/
+.nx/
+
+# Capacitor / Android
+apps/mobile/android/app/build/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/android/app/src/main/assets/public/
+apps/mobile/android/keystore/
+*.jks
+*.keystore
+
+# Java / Maven
+backend/target/
+backend/.mvn/wrapper/*.jar
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
