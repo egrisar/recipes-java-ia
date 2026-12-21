@@ -50,7 +50,7 @@ Bloquant : lot avant lequel la décision doit être prise.
 | T3 | Maven ou Gradle | Recommandée | Maven, plus simple à lire pour un projet de cette taille. | Lot 1 |
 | T4 | Angular, Ionic, Capacitor | Ouverte | Versions stables les plus récentes à la date d'initialisation, en vérifiant la compatibilité entre Angular, Ionic et Capacitor. | Lot 1 |
 | T5 | Nx ou monorepo sans Nx | Recommandée | Monorepo sans Nx. Ajout possible plus tard. | Lot 1 |
-| T6 | Stockage des images | Ouverte | Stockage objet compatible S3 en production, stockage local en développement (MinIO dans Docker Compose). | Lot 3 |
+| T6 | Stockage des images | Reportée au lot 3 | Stockage objet compatible S3 (à choisir au lot 3). Le lot 1 n'inclut pas MinIO : les images Docker MinIO n'étaient plus accessibles lors de la mise en place (décision validée le 21 décembre 2026). | Lot 3 |
 | T7 | Hébergement | Ouverte | À définir avant le premier déploiement. Non bloquant pour le lot 1. | Lot 9 |
 | T8 | Génération PDF | Recommandée | Côté backend, pour un rendu identique et un contrôle des droits. Bibliothèque à évaluer au lot 5. | Lot 5 |
 | T9 | Recherche PostgreSQL | Recommandée | Index B-tree et index GIN (pg_trgm et unaccent) pour la recherche par nom, et index sur les tables de liaison pour ingrédients et catégories. Recherche plein texte ultérieure si nécessaire. | Lot 4 |
