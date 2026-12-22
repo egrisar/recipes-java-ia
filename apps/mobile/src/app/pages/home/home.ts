@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+import { RouterLink } from '@angular/router';
 import {
+  IonButton,
   IonCard,
   IonCardContent,
   IonCardHeader,
@@ -16,7 +18,7 @@ import { resolveApiBaseUrl } from '../../core/config/api-base';
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonButton],
   template: `
     <ion-header>
       <ion-toolbar>
@@ -44,6 +46,8 @@ import { resolveApiBaseUrl } from '../../core/config/api-base';
           <p data-testid="api-base">Adresse de l'API : {{ apiBase }}</p>
         </ion-card-content>
       </ion-card>
+      <ion-button expand="block" routerLink="/connexion">Se connecter</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/inscription">Créer un compte</ion-button>
     </ion-content>
   `,
 })
