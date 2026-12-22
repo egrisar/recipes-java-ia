@@ -19,15 +19,27 @@ npx cap sync android     # copie le build web dans le projet Android
 
 ## Lancer sur l'émulateur
 
-1. Démarrer le backend et PostgreSQL (voir `backend/README.md` et `infrastructure/docker`).
-2. Dans `apps/mobile` : `npx cap sync android`.
-3. Ouvrir le dossier `android/` dans Android Studio et lancer l'application sur l'émulateur.
+1. Démarrer PostgreSQL et le backend (voir `backend/README.md`).
+2. Rediriger le port de l'émulateur vers la machine hôte (PowerShell, émulateur lancé) :
 
-L'émulateur atteint la machine hôte à l'adresse `10.0.2.2`. L'application appelle donc `http://10.0.2.2:8080/api/v1/ping`.
+```powershell
+adb reverse tcp:8080 tcp:8080
+```
+
+Cette redirection doit être relancée à chaque démarrage de l'émulateur. Vérifiez-la avec `adb reverse --list`.
+
+3. Dans `apps/mobile` : `npx cap sync android`, après avoir reconstruit en développement avec `npx ng build --configuration development`.
+4. Ouvrir le dossier `android/` dans Android Studio (projet copié sous Windows, voir ci-dessous) et lancer l'application sur l'émulateur.
+
+L'application appelle `http://localhost:8080/api/v1/ping`. La carte « Adresse de l'API » doit afficher cette adresse, et « API disponible : pong » doit s'afficher.
+
+Alternative : si le mode réseau `mirrored` est activé dans WSL (`.wslconfig`), l'émulateur atteint aussi le backend à `http://10.0.2.2:8080`, sans `adb reverse`. Dans ce cas, changer `nativeApiBaseUrl` dans `src/environments/environment.ts`.
+
+**Projet Android sous Windows** : Gradle ne fonctionne pas correctement à travers `\\wsl$`. Copiez le dossier `apps/mobile` complet (avec `node_modules`) sous Windows, par exemple dans `C:\Users\<vous>\work\mobile`, puis ouvrez `android/` depuis cette copie. Après chaque `cap sync`, recopiez le dossier `android/app/src/main/assets`.
 
 ## Points à connaître
 
 - `capacitor.config.ts` : `allowMixedContent` est activé pour le développement. Il doit être désactivé avant toute distribution, et l'API de production doit être en HTTPS.
 - `android/app/src/debug/AndroidManifest.xml` autorise le HTTP en clair uniquement dans le build de débogage.
 - L'URL de production (`src/environments/environment.prod.ts`) reste un placeholder : l'hébergement n'est pas encore défini (T7).
-- Le backend doit autoriser l'origine `https://localhost` (CORS), que l'application Android utilise. Cette configuration fait l'objet d'une modification distincte du backend.
+- Le backend autorise l'origine `https://localhost` (CORS), que l'application Android utilise (configuration `app.cors.allowed-origins`).
