@@ -60,6 +60,16 @@ class PingApiTest extends AbstractIntegrationTest {
         assertThat(response.body()).contains("\"code\":\"NOT_FOUND\"");
     }
 
+    @Test
+    void origineAndroidEstAutoriseeParCors() throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/ping"))
+                .header("Origin", "https://localhost")
+                .GET().build();
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.headers().firstValue("Access-Control-Allow-Origin").orElse(""))
+                .isEqualTo("https://localhost");
+    }
+
     private HttpResponse<String> get(String path) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .GET().build();
