@@ -2,5 +2,5 @@
 // nativeApiBaseUrl : URL vue depuis l'émulateur Android (10.0.2.2 = machine hôte).
 export const environment = {
   apiBaseUrl: '',
-  nativeApiBaseUrl: 'http://10.0.2.2:8080',
+  nativeApiBaseUrl: 'http://localhost:8080',
 };
