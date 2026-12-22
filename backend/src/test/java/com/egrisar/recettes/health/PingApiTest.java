@@ -54,10 +54,10 @@ class PingApiTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void routeInconnueRenvoie404Normalise() throws IOException, InterruptedException {
+    void routeInconnueSansAuthentificationRenvoie401() throws IOException, InterruptedException {
+        // La sécurité s'applique avant le routage : une route inconnue sans token répond 401.
         HttpResponse<String> response = get("/api/v1/inexistante");
-        assertThat(response.statusCode()).isEqualTo(404);
-        assertThat(response.body()).contains("\"code\":\"NOT_FOUND\"");
+        assertThat(response.statusCode()).isEqualTo(401);
     }
 
     @Test

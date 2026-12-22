@@ -18,6 +18,16 @@ Variables d'environnement lues par `application.yml` (valeurs par défaut pour l
 | `DB_USERNAME` | `recettes` | Utilisateur PostgreSQL |
 | `DB_PASSWORD` | vide | Mot de passe PostgreSQL |
 | `SERVER_PORT` | `8080` | Port HTTP |
+| `APP_JWT_SECRET` | **obligatoire** | Clé de signature des JWT, au moins 32 caractères |
+| `MAIL_HOST` / `MAIL_PORT` | `localhost` / `1025` | Serveur SMTP (Mailpit en local) |
+| `AUTH_COOKIE_SECURE` | `true` | Cookie du refresh token en HTTPS uniquement |
+| `APP_CORS_ALLOWED_ORIGINS` | `https://localhost,http://localhost:4200` | Origines autorisées |
+
+Avant de lancer l'application, exportez la clé JWT (valeur de développement dans `.env.example`) :
+
+```bash
+export APP_JWT_SECRET=change-me-local-only-min-32-characters
+```
 
 Aucun secret n'est committé. Le fichier `.env.example` à la racine liste les valeurs de développement.
 
@@ -36,6 +46,14 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | GET | `/api/v1/health` | État du service |
 | GET | `/api/v1/ping` | Route de test |
 | POST | `/api/v1/ping` | Écho validé (`{"message": "..."}`) |
+| POST | `/api/v1/auth/register` | Inscription (202, même réponse si l'e-mail existe) |
+| POST | `/api/v1/auth/verify-email` | Vérification par code à 6 chiffres (204) |
+| POST | `/api/v1/auth/login` | Connexion (200). `client: WEB` place le refresh token dans un cookie HttpOnly |
+| POST | `/api/v1/auth/refresh` | Rotation du refresh token (cookie ou corps `refreshToken`) |
+| POST | `/api/v1/auth/logout` | Révocation de la session (204) |
+| GET | `/api/v1/users/me` | Profil de l'utilisateur connecté (token Bearer requis) |
+
+Durées : access token 15 minutes, refresh token 30 jours, code de vérification 15 minutes (5 tentatives).
 
 Les erreurs suivent le format RFC 7807 avec un champ `code` stable.
 
