@@ -28,6 +28,9 @@ public final class AuthDtos {
             @NotBlank @Pattern(regexp = "\\d{6}") String code) {
     }
 
+    public record ResendVerificationRequest(@NotBlank @Email @Size(max = 254) String email) {
+    }
+
     public record LoginRequest(
             @NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Size(max = 128) String password,
@@ -35,6 +38,19 @@ public final class AuthDtos {
     }
 
     public record RefreshRequest(String refreshToken) {
+    }
+
+    public record ForgotPasswordRequest(@NotBlank @Email @Size(max = 254) String email) {
+    }
+
+    public record ResetPasswordRequest(
+            @NotBlank @Size(max = 200) String token,
+            @NotBlank @Size(min = 12, max = 128) String newPassword) {
+    }
+
+    public record RestoreAccountRequest(
+            @NotBlank @Email @Size(max = 254) String email,
+            @NotBlank @Size(max = 128) String password) {
     }
 
     /**

@@ -21,6 +21,8 @@ Variables d'environnement lues par `application.yml` (valeurs par défaut pour l
 | `APP_JWT_SECRET` | **obligatoire** | Clé de signature des JWT, au moins 32 caractères |
 | `MAIL_HOST` / `MAIL_PORT` | `localhost` / `1025` | Serveur SMTP (Mailpit en local) |
 | `AUTH_COOKIE_SECURE` | `true` | Cookie du refresh token en HTTPS uniquement |
+| `APP_WEB_BASE_URL` | `http://localhost:4200` | Base des liens envoyés par e-mail (réinitialisation) |
+| `ADMIN_BOOTSTRAP_EMAIL` | vide | Compte qui reçoit le rôle ADMIN au démarrage, s'il existe |
 | `APP_CORS_ALLOWED_ORIGINS` | `https://localhost,http://localhost:4200` | Origines autorisées |
 
 Avant de lancer l'application, exportez la clé JWT (valeur de développement dans `.env.example`) :
@@ -51,9 +53,20 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | POST | `/api/v1/auth/login` | Connexion (200). `client: WEB` place le refresh token dans un cookie HttpOnly |
 | POST | `/api/v1/auth/refresh` | Rotation du refresh token (cookie ou corps `refreshToken`) |
 | POST | `/api/v1/auth/logout` | Révocation de la session (204) |
+| POST | `/api/v1/auth/resend-verification` | Renvoi du code (202, réponse identique) |
+| POST | `/api/v1/auth/restore-account` | Annule une suppression en attente (204) |
+| POST | `/api/v1/auth/forgot-password` | Lien de réinitialisation par e-mail (202, réponse identique) |
+| POST | `/api/v1/auth/reset-password` | Nouveau mot de passe, révoque toutes les sessions (204) |
 | GET | `/api/v1/users/me` | Profil de l'utilisateur connecté (token Bearer requis) |
+| PUT | `/api/v1/users/me/profile` | Pseudo et biographie (compte vérifié requis, 409 si pseudo pris) |
+| DELETE | `/api/v1/users/me` | Suppression différée de 30 jours (mot de passe requis, 202) |
+| GET | `/api/v1/profiles/{pseudo}` | Profil public (sans authentification) |
 
-Durées : access token 15 minutes, refresh token 30 jours, code de vérification 15 minutes (5 tentatives).
+Durées : access token 15 minutes, refresh token 30 jours, code de vérification 15 minutes (5 tentatives), lien de réinitialisation 30 minutes, suppression différée 30 jours.
+
+Limites de débit (en mémoire, par instance) : connexion 10 par e-mail sur 15 minutes ; inscription 50 par adresse IP par heure ; renvoi de code et mot de passe oublié 5 par e-mail par heure.
+
+La purge des comptes en attente s'exécute chaque jour à 03:00.
 
 Les erreurs suivent le format RFC 7807 avec un champ `code` stable.
 

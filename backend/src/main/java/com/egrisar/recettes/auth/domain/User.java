@@ -49,6 +49,9 @@ public class User {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Column(name = "deletion_scheduled_for")
+    private Instant deletionScheduledFor;
+
     protected User() {
     }
 
@@ -66,6 +69,40 @@ public class User {
     public void markEmailVerified(Instant now) {
         this.emailVerifiedAt = now;
         this.updatedAt = now;
+    }
+
+    public void changePasswordHash(String passwordHash, Instant now) {
+        this.passwordHash = passwordHash;
+        this.updatedAt = now;
+    }
+
+    /** Suppression différée : le compte est inaccessible jusqu'à la purge ou la restauration. */
+    public void requestDeletion(Instant scheduledFor) {
+        this.status = AccountStatus.DELETION_PENDING;
+        this.deletionScheduledFor = scheduledFor;
+        this.updatedAt = Instant.now();
+    }
+
+    public void cancelDeletion() {
+        this.status = AccountStatus.ACTIVE;
+        this.deletionScheduledFor = null;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Anonymisation définitive : plus aucune donnée identifiante ne subsiste. */
+    public void anonymize(Instant now) {
+        this.email = "supprime-" + publicId + "@invalid";
+        this.passwordHash = "!";
+        this.role = Role.USER;
+        this.status = AccountStatus.DELETED;
+        this.deletionScheduledFor = null;
+        this.deletedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void grantAdmin() {
+        this.role = Role.ADMIN;
+        this.updatedAt = Instant.now();
     }
 
     public boolean isEmailVerified() {
@@ -98,5 +135,9 @@ public class User {
 
     public Instant getEmailVerifiedAt() {
         return emailVerifiedAt;
+    }
+
+    public Instant getDeletionScheduledFor() {
+        return deletionScheduledFor;
     }
 }

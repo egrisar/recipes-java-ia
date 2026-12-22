@@ -4,14 +4,20 @@ import java.time.Duration;
 
 import com.egrisar.recettes.auth.api.AuthDtos.AuthResponse;
 import com.egrisar.recettes.auth.api.AuthDtos.ClientType;
+import com.egrisar.recettes.auth.api.AuthDtos.ForgotPasswordRequest;
 import com.egrisar.recettes.auth.api.AuthDtos.LoginRequest;
 import com.egrisar.recettes.auth.api.AuthDtos.RefreshRequest;
 import com.egrisar.recettes.auth.api.AuthDtos.RegisterRequest;
+import com.egrisar.recettes.auth.api.AuthDtos.ResendVerificationRequest;
+import com.egrisar.recettes.auth.api.AuthDtos.ResetPasswordRequest;
+import com.egrisar.recettes.auth.api.AuthDtos.RestoreAccountRequest;
 import com.egrisar.recettes.auth.api.AuthDtos.VerifyEmailRequest;
 import com.egrisar.recettes.auth.config.AuthProperties;
 import com.egrisar.recettes.auth.service.AuthService;
 import com.egrisar.recettes.auth.service.TokenPair;
+import com.egrisar.recettes.common.ratelimit.RateLimiter;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpHeaders;
@@ -32,14 +38,17 @@ public class AuthController {
 
     private final AuthService auth;
     private final AuthProperties properties;
+    private final RateLimiter rateLimiter;
 
-    public AuthController(AuthService auth, AuthProperties properties) {
+    public AuthController(AuthService auth, AuthProperties properties, RateLimiter rateLimiter) {
         this.auth = auth;
         this.properties = properties;
+        this.rateLimiter = rateLimiter;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
+        rateLimiter.consume("register:" + http.getRemoteAddr(), 50, Duration.ofHours(1));
         auth.register(request.email(), request.password());
         return ResponseEntity.accepted().build();
     }
@@ -50,10 +59,22 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/resend-verification")
+    public ResponseEntity<Void> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+        auth.resendVerification(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         TokenPair pair = auth.login(request.email(), request.password());
         return session(pair, request.client() == ClientType.WEB);
+    }
+
+    @PostMapping("/restore-account")
+    public ResponseEntity<Void> restoreAccount(@Valid @RequestBody RestoreAccountRequest request) {
+        auth.restoreAccount(request.email(), request.password());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/refresh")
@@ -74,6 +95,18 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, refreshCookie("", Duration.ZERO).toString())
                 .build();
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        auth.requestPasswordReset(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        auth.resetPassword(request.token(), request.newPassword());
+        return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<AuthResponse> session(TokenPair pair, boolean web) {
