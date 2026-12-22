@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Build de débogage uniquement : autorise le HTTP en clair vers l'API de développement
+  (émulateur : http://10.0.2.2:8080). Ce fichier n'est pas inclus dans les builds de production.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>
