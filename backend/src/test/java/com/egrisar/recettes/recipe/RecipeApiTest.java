@@ -146,10 +146,10 @@ class RecipeApiTest extends AbstractIntegrationTest {
                 "\"id\":(\\d+),\"name\":\"[^\"]*\",\"slug\":\"" + slug + "\""));
     }
 
-    /** Correspondance exacte du nom : « oeuf » ne doit pas renvoyer « Boeuf haché ». */
+    /** Nom exact, casse ignorée : « oeuf » trouve « Oeuf », sans renvoyer « Boeuf haché ». */
     private long ingredientId(String name) {
         return Long.parseLong(extractFirst(get("/api/v1/ingredients?q=" + name, null).body(),
-                "\"id\":(\\d+),\"name\":\"" + Pattern.quote(name) + "\""));
+                "(?i)\"id\":(\\d+),\"name\":\"" + Pattern.quote(name) + "\""));
     }
 
     private long unitId(String name) {
