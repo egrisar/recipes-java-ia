@@ -151,6 +151,10 @@ class ReferentialApiTest extends AbstractIntegrationTest {
         return send(builder);
     }
 
+    private HttpResponse<String> post(String path, String json) {
+        return post(path, json, null);
+    }
+
     private HttpResponse<String> post(String path, String json, String bearer) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri(path))
                 .header("Content-Type", "application/json")
