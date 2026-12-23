@@ -1,0 +1,103 @@
+// Thème « Carnet de recettes » pour Ionic.
+// Couleurs de référence : brun Van Dyke #362C28, rouge indien #DB5461, Papaya Whip #FDF0D5.
+// Le rouge clair (#DB5461) ne donne pas un contraste suffisant avec le texte crème : la couleur
+// principale d'Ionic est donc la variante foncée #B23F4D (contraste 5,0:1 avec le crème).
+
+:root {
+  --ion-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ion-background-color: #fdf0d5;
+  --ion-background-color-rgb: 253, 240, 213;
+  --ion-text-color: #362c28;
+  --ion-text-color-rgb: 54, 44, 40;
+  --ion-color-step-50: #f7e9cc;
+  --ion-color-step-100: #efe2c6;
+  --ion-color-step-150: #e8dbc0;
+  --ion-color-step-200: #e0d4ba;
+  --ion-color-step-250: #d6c9b0;
+  --ion-color-step-300: #c4b8a0;
+  --ion-color-step-350: #b5a990;
+  --ion-color-step-400: #a39a80;
+  --ion-color-step-450: #8c8570;
+  --ion-color-step-500: #6b5a52;
+  --ion-color-step-550: #5c4d45;
+  --ion-color-step-600: #4e4039;
+  --ion-color-step-650: #433630;
+  --ion-color-step-700: #3b302b;
+  --ion-color-step-750: #362c28;
+  --ion-color-step-800: #2e2420;
+  --ion-color-step-850: #241c19;
+  --ion-color-step-900: #1a1412;
+  --ion-color-step-950: #120d0b;
+
+  --ion-color-primary: #b23f4d;
+  --ion-color-primary-rgb: 178, 63, 77;
+  --ion-color-primary-contrast: #fdf0d5;
+  --ion-color-primary-contrast-rgb: 253, 240, 213;
+  --ion-color-primary-shade: #963442;
+  --ion-color-primary-tint: #bf5a66;
+
+  --ion-toolbar-background: #362c28;
+  --ion-toolbar-color: #fdf0d5;
+  --ion-item-background: #fff8ec;
+  --ion-item-color: #362c28;
+  --ion-card-background: #fff8ec;
+  --ion-card-color: #362c28;
+  --ion-border-color: rgba(54, 44, 40, 0.14);
+  --ion-color-danger: #b23f4d;
+  --ion-color-danger-rgb: 178, 63, 77;
+
+  --ion-button-border-radius: 999px;
+  --ion-item-border-color: rgba(54, 44, 40, 0.12);
+}
+
+ion-card {
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(54, 44, 40, 0.06), 0 6px 20px rgba(54, 44, 40, 0.08);
+  border: 1px solid rgba(54, 44, 40, 0.1);
+}
+
+ion-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+}
+
+ion-button {
+  --padding-top: 0.75rem;
+  --padding-bottom: 0.75rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-button[fill='outline'] {
+  --color: #b23f4d;
+  --border-color: #b23f4d;
+}
+
+ion-input {
+  --background: #fff8ec;
+  --border-radius: 12px;
+  --padding-start: 12px;
+  margin-bottom: 0.75rem;
+}
+
+[role='alert'] {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(178, 63, 77, 0.1);
+  color: #b23f4d;
+  font-weight: 500;
+}
+
+[role='status'] {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(54, 44, 40, 0.07);
+}
+
+a {
+  color: #b23f4d;
+  font-weight: 500;
+  text-decoration: none;
+}
