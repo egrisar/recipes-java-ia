@@ -61,6 +61,11 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | PUT | `/api/v1/users/me/profile` | Pseudo et biographie (compte vérifié requis, 409 si pseudo pris) |
 | DELETE | `/api/v1/users/me` | Suppression différée de 30 jours (mot de passe requis, 202) |
 | GET | `/api/v1/profiles/{pseudo}` | Profil public (sans authentification) |
+| GET | `/api/v1/categories` | Catégories actives (public) |
+| GET | `/api/v1/ingredients?q=&limit=` | Ingrédients approuvés, plus les vôtres en attente (public, `q` insensible aux accents) |
+| POST | `/api/v1/ingredients` | Proposer un ingrédient (compte vérifié) : 201 si créé, 200 si déjà disponible |
+| GET | `/api/v1/units` | Unités visibles (public) |
+| POST | `/api/v1/units` | Proposer une unité (compte vérifié) |
 
 Durées : access token 15 minutes, refresh token 30 jours, code de vérification 15 minutes (5 tentatives), lien de réinitialisation 30 minutes, suppression différée 30 jours.
 

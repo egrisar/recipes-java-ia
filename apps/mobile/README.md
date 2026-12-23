@@ -43,3 +43,10 @@ Alternative : si le mode réseau `mirrored` est activé dans WSL (`.wslconfig`),
 - `android/app/src/debug/AndroidManifest.xml` autorise le HTTP en clair uniquement dans le build de débogage.
 - L'URL de production (`src/environments/environment.prod.ts`) reste un placeholder : l'hébergement n'est pas encore défini (T7).
 - Le backend autorise l'origine `https://localhost` (CORS), que l'application Android utilise (configuration `app.cors.allowed-origins`).
+
+## Authentification
+
+- L'access token reste en mémoire ; le refresh token est stocké dans le Keystore Android, via `@aparajita/capacitor-secure-storage`.
+- Les appels `/api/v1/auth/*` ne reçoivent jamais l'access token. Sur 401, l'application renouvelle la session une seule fois avec le refresh token stocké.
+- Le lien de réinitialisation du mot de passe s'ouvre dans le navigateur du téléphone : la page correspondante est disponible sur le Web.
+- Après toute modification du code, reconstruire en développement pour l'émulateur : `npx ng build --configuration development`, puis `npx cap sync android`.
