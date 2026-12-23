@@ -16,7 +16,14 @@ spring:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 app:
+  media:
+    dir: ${APP_MEDIA_DIR:./data/media}
   jwt:
     # Obligatoire : au moins 32 caractères. Définir APP_JWT_SECRET dans l'environnement.
     secret: ${APP_JWT_SECRET}

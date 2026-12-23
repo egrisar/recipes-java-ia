@@ -21,6 +21,7 @@ Variables d'environnement lues par `application.yml` (valeurs par défaut pour l
 | `APP_JWT_SECRET` | **obligatoire** | Clé de signature des JWT, au moins 32 caractères |
 | `MAIL_HOST` / `MAIL_PORT` | `localhost` / `1025` | Serveur SMTP (Mailpit en local) |
 | `AUTH_COOKIE_SECURE` | `true` | Cookie du refresh token en HTTPS uniquement |
+| `APP_MEDIA_DIR` | `./data/media` | Dossier de stockage local des photos |
 | `APP_WEB_BASE_URL` | `http://localhost:4200` | Base des liens envoyés par e-mail (réinitialisation) |
 | `ADMIN_BOOTSTRAP_EMAIL` | vide | Compte qui reçoit le rôle ADMIN au démarrage, s'il existe |
 | `APP_CORS_ALLOWED_ORIGINS` | `https://localhost,http://localhost:4200` | Origines autorisées |
@@ -70,6 +71,13 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | GET | `/api/v1/recipes/{id}` | Ma recette (404 pour une recette d'un autre membre) |
 | PUT | `/api/v1/recipes/{id}` | Remplacer le contenu de ma recette (ingrédients et étapes réordonnés) |
 | DELETE | `/api/v1/recipes/{id}` | Supprimer ma recette (204) |
+| PUT | `/api/v1/recipes/{id}/photo` | Photo de recette (multipart `file`, JPEG ou PNG, 5 Mo max) |
+| GET | `/api/v1/recipes/{id}/photo?size=thumb` | Photo de ma recette (`full` par défaut, `thumb` = 400 px) |
+| DELETE | `/api/v1/recipes/{id}/photo` | Retirer la photo (204) |
+| PUT | `/api/v1/users/me/profile/photo` | Photo de profil (exige un pseudo, 409 sinon) |
+| DELETE | `/api/v1/users/me/profile/photo` | Retirer la photo de profil (204) |
+| GET | `/api/v1/profiles/{pseudo}/photo` | Vignette publique du profil |
+| GET | `/api/v1/countries` | Pays disponibles (public) |
 | POST | `/api/v1/units` | Proposer une unité (compte vérifié) |
 
 Durées : access token 15 minutes, refresh token 30 jours, code de vérification 15 minutes (5 tentatives), lien de réinitialisation 30 minutes, suppression différée 30 jours.

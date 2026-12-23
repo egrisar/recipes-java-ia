@@ -44,7 +44,7 @@ public class UserController {
     @PutMapping("/me/profile")
     public ProfileResponse updateProfile(@AuthenticationPrincipal Jwt jwt,
                                          @Valid @RequestBody ProfileRequest request) {
-        return accounts.updateProfile(subject(jwt), request.pseudo(), request.biography());
+        return accounts.updateProfile(subject(jwt), request.pseudo(), request.biography(), request.countryCode());
     }
 
     @DeleteMapping("/me")

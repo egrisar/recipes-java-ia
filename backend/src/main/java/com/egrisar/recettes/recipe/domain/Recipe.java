@@ -42,6 +42,9 @@ public class Recipe {
     @Column(length = 2000)
     private String description;
 
+    @Column(name = "photo_key")
+    private String photoKey;
+
     @Column(name = "preparation_minutes")
     private Integer preparationMinutes;
 
@@ -112,6 +115,15 @@ public class Recipe {
         this.steps.clear();
         this.steps.addAll(stepList);
         this.updatedAt = Instant.now();
+    }
+
+    public void changePhoto(String photoKey) {
+        this.photoKey = photoKey;
+        this.updatedAt = Instant.now();
+    }
+
+    public String getPhotoKey() {
+        return photoKey;
     }
 
     public Long getId() {

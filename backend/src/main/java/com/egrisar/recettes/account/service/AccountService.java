@@ -3,10 +3,14 @@ package com.egrisar.recettes.account.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
+import com.egrisar.recettes.account.api.AccountDtos.CountryResponse;
 import com.egrisar.recettes.account.api.AccountDtos.ProfileResponse;
+import com.egrisar.recettes.account.domain.Country;
 import com.egrisar.recettes.account.domain.UserProfile;
+import com.egrisar.recettes.account.persistence.CountryRepository;
 import com.egrisar.recettes.account.persistence.UserProfileRepository;
 import com.egrisar.recettes.auth.domain.AccountStatus;
 import com.egrisar.recettes.auth.domain.User;
@@ -28,6 +32,7 @@ public class AccountService {
 
     private final UserRepository users;
     private final UserProfileRepository profiles;
+    private final CountryRepository countries;
     private final EmailVerificationCodeRepository codes;
     private final RefreshTokenRepository refreshTokens;
     private final PasswordResetTokenRepository resetTokens;
@@ -35,12 +40,14 @@ public class AccountService {
 
     public AccountService(UserRepository users,
                           UserProfileRepository profiles,
+                          CountryRepository countries,
                           EmailVerificationCodeRepository codes,
                           RefreshTokenRepository refreshTokens,
                           PasswordResetTokenRepository resetTokens,
                           PasswordEncoder passwordEncoder) {
         this.users = users;
         this.profiles = profiles;
+        this.countries = countries;
         this.codes = codes;
         this.refreshTokens = refreshTokens;
         this.resetTokens = resetTokens;
@@ -51,7 +58,7 @@ public class AccountService {
      * Crée ou met à jour le profil public. Réservé aux comptes dont l'e-mail est vérifié.
      */
     @Transactional
-    public ProfileResponse updateProfile(UUID publicId, String pseudo, String biography) {
+    public ProfileResponse updateProfile(UUID publicId, String pseudo, String biography, String countryCode) {
         User user = findByPublicId(publicId);
         if (!user.isEmailVerified()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "EMAIL_NOT_VERIFIED",
@@ -60,28 +67,39 @@ public class AccountService {
         if (profiles.existsByPseudoIgnoreCaseAndUserIdNot(pseudo, user.getId())) {
             throw new ApiException(HttpStatus.CONFLICT, "PSEUDO_TAKEN", "Ce pseudo est déjà utilisé.");
         }
+        Long countryId = countryCode == null ? null : activeCountry(countryCode).getId();
         UserProfile profile = profiles.findById(user.getId())
                 .map(existing -> {
-                    existing.update(pseudo, biography);
+                    existing.update(pseudo, biography, countryId);
                     return existing;
                 })
-                .orElseGet(() -> new UserProfile(user.getId(), pseudo, biography));
+                .orElseGet(() -> new UserProfile(user.getId(), pseudo, biography, countryId));
         profiles.save(profile);
-        return new ProfileResponse(profile.getPseudo(), profile.getBiography());
+        return toResponse(profile);
     }
 
     @Transactional(readOnly = true)
     public ProfileResponse publicProfile(String pseudo) {
         return profiles.findByPseudoIgnoreCase(pseudo)
-                .map(profile -> new ProfileResponse(profile.getPseudo(), profile.getBiography()))
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROFILE_NOT_FOUND",
-                        "Profil introuvable."));
+                .map(this::toResponse)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROFILE_NOT_FOUND", "Profil introuvable."));
     }
 
-    /**
-     * Demande de suppression : vérification du mot de passe, puis suspension et révocation des sessions.
-     * La purge réelle intervient après 30 jours.
-     */
+    @Transactional(readOnly = true)
+    public List<CountryResponse> activeCountries() {
+        return countries.findByActiveTrueOrderByNameAsc().stream()
+                .map(c -> new CountryResponse(c.getCode(), c.getName()))
+                .toList();
+    }
+
+    /** Profil de l'utilisateur, pour les opérations sur sa photo. Exige un profil existant. */
+    @Transactional(readOnly = true)
+    public UserProfile ownProfile(UUID publicId) {
+        User user = findByPublicId(publicId);
+        return profiles.findById(user.getId()).orElseThrow(() -> new ApiException(
+                HttpStatus.CONFLICT, "PROFILE_REQUIRED", "Créez d'abord votre profil (pseudo) pour ajouter une photo."));
+    }
+
     @Transactional
     public void requestDeletion(UUID publicId, String password) {
         Instant now = Instant.now();
@@ -111,6 +129,20 @@ public class AccountService {
             user.anonymize(now);
         }
         return due.size();
+    }
+
+    private Country activeCountry(String code) {
+        return countries.findByCodeAndActiveTrue(code).orElseThrow(() -> new ApiException(
+                HttpStatus.BAD_REQUEST, "COUNTRY_UNAVAILABLE", "Pays inconnu."));
+    }
+
+    private ProfileResponse toResponse(UserProfile profile) {
+        Optional<Country> country = profile.getCountryId() == null
+                ? Optional.empty()
+                : countries.findById(profile.getCountryId());
+        return new ProfileResponse(profile.getPseudo(), profile.getBiography(),
+                country.map(Country::getCode).orElse(null), country.map(Country::getName).orElse(null),
+                profile.getPhotoKey() != null);
     }
 
     private User findByPublicId(UUID publicId) {

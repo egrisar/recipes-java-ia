@@ -29,3 +29,6 @@ backend/.mvn/wrapper/*.jar
 .idea/
 .vscode/
 *.iml
+
+# Stockage local des fichiers média (développement)
+backend/data/
