@@ -106,7 +106,8 @@ class RecipeApiTest extends AbstractIntegrationTest {
         String author = registerAndVerify();
         String other = registerAndVerify();
         String name = "Épice secrète " + UUID.randomUUID().toString().substring(0, 6);
-        String ingredientId = idOf(post("/api/v1/ingredients", "{\"name\":\"" + name + "\"}", author).body());
+        String ingredientId = extractFirst(post("/api/v1/ingredients", "{\"name\":\"" + name + "\"}", author).body(),
+                "\"id\"\\s*:\\s*(\\d+)");
 
         String json = "{\"name\":\"Plat\",\"servings\":2,\"difficulty\":\"EASY\",\"categoryIds\":[" + categoryId("plats")
                 + "],\"ingredients\":[{\"ingredientId\":" + ingredientId + "}],\"steps\":[\"étape\"]}";
@@ -145,9 +146,10 @@ class RecipeApiTest extends AbstractIntegrationTest {
                 "\"id\":(\\d+),\"name\":\"[^\"]*\",\"slug\":\"" + slug + "\""));
     }
 
+    /** Correspondance exacte du nom : « oeuf » ne doit pas renvoyer « Boeuf haché ». */
     private long ingredientId(String name) {
         return Long.parseLong(extractFirst(get("/api/v1/ingredients?q=" + name, null).body(),
-                "\"id\":(\\d+),\"name\":\"[^\"]*\""));
+                "\"id\":(\\d+),\"name\":\"" + Pattern.quote(name) + "\""));
     }
 
     private long unitId(String name) {
