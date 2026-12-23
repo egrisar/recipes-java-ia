@@ -15,7 +15,7 @@ public class Country {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 2, unique = true, columnDefinition = "char(2)")
+    @Column(nullable = false, length = 2, unique = true)
     private String code;
 
     @Column(nullable = false, length = 100)
@@ -32,7 +32,7 @@ public class Country {
     }
 
     public String getCode() {
-        return code.trim();
+        return code;
     }
 
     public String getName() {

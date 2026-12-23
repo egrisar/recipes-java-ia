@@ -2,7 +2,7 @@
 
 CREATE TABLE countries (
     id     BIGSERIAL PRIMARY KEY,
-    code   CHAR(2)      NOT NULL UNIQUE,
+    code   VARCHAR(2)   NOT NULL UNIQUE,
     name   VARCHAR(100) NOT NULL,
     active BOOLEAN      NOT NULL DEFAULT TRUE
 );
