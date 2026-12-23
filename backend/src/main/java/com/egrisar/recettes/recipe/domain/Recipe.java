@@ -45,6 +45,9 @@ public class Recipe {
     @Column(name = "photo_key")
     private String photoKey;
 
+    @Column(nullable = false)
+    private boolean preferred;
+
     @Column(name = "preparation_minutes")
     private Integer preparationMinutes;
 
@@ -115,6 +118,15 @@ public class Recipe {
         this.steps.clear();
         this.steps.addAll(stepList);
         this.updatedAt = Instant.now();
+    }
+
+    public void changePreferred(boolean preferred) {
+        this.preferred = preferred;
+        this.updatedAt = Instant.now();
+    }
+
+    public boolean isPreferred() {
+        return preferred;
     }
 
     public void changePhoto(String photoKey) {
