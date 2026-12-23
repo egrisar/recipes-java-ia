@@ -40,7 +40,7 @@ class CarnetApiTest extends AbstractIntegrationTest {
     void marquerUneRecettePreferéeLaFaitApparaitreDansMesPreferees() throws IOException, InterruptedException {
         String token = registerAndVerify();
         String name = "Préférée " + UUID.randomUUID().toString().substring(0, 6);
-        String id = idOf(post("/api/v1/recipes", recipeJson(name), token).body());
+        String id = idOf(send("POST", "/api/v1/recipes", recipeJson(name), token).body());
 
         assertThat(send("PUT", "/api/v1/recipes/" + id + "/preference", null, token).statusCode()).isEqualTo(204);
         assertThat(send("GET", "/api/v1/recipes/preferred", null, token).body()).contains(name);
@@ -53,7 +53,7 @@ class CarnetApiTest extends AbstractIntegrationTest {
     void lesPreferencesNeSontPasPartagees() throws IOException, InterruptedException {
         String owner = registerAndVerify();
         String other = registerAndVerify();
-        String id = idOf(post("/api/v1/recipes", recipeJson("Privée " + UUID.randomUUID()), owner).body());
+        String id = idOf(send("POST", "/api/v1/recipes", recipeJson("Privée " + UUID.randomUUID()), owner).body());
 
         assertThat(send("PUT", "/api/v1/recipes/" + id + "/preference", null, other).statusCode()).isEqualTo(404);
         assertThat(send("GET", "/api/v1/recipes/" + id + "/note", null, other).statusCode()).isEqualTo(404);
@@ -62,7 +62,7 @@ class CarnetApiTest extends AbstractIntegrationTest {
     @Test
     void laNoteEstCreeeRemplaceeEtSupprimee() throws IOException, InterruptedException {
         String token = registerAndVerify();
-        String id = idOf(post("/api/v1/recipes", recipeJson("Notée " + UUID.randomUUID()), token).body());
+        String id = idOf(send("POST", "/api/v1/recipes", recipeJson("Notée " + UUID.randomUUID()), token).body());
 
         assertThat(send("GET", "/api/v1/recipes/" + id + "/note", null, token).statusCode()).isEqualTo(404);
 
