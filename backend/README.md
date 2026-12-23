@@ -65,6 +65,11 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | GET | `/api/v1/ingredients?q=&limit=` | Ingrédients approuvés, plus les vôtres en attente (public, `q` insensible aux accents) |
 | POST | `/api/v1/ingredients` | Proposer un ingrédient (compte vérifié) : 201 si créé, 200 si déjà disponible |
 | GET | `/api/v1/units` | Unités visibles (public) |
+| POST | `/api/v1/recipes` | Créer une recette privée (201). Compte connecté, vérifié ou non |
+| GET | `/api/v1/recipes/mine` | Mes recettes, les plus récentes d'abord |
+| GET | `/api/v1/recipes/{id}` | Ma recette (404 pour une recette d'un autre membre) |
+| PUT | `/api/v1/recipes/{id}` | Remplacer le contenu de ma recette (ingrédients et étapes réordonnés) |
+| DELETE | `/api/v1/recipes/{id}` | Supprimer ma recette (204) |
 | POST | `/api/v1/units` | Proposer une unité (compte vérifié) |
 
 Durées : access token 15 minutes, refresh token 30 jours, code de vérification 15 minutes (5 tentatives), lien de réinitialisation 30 minutes, suppression différée 30 jours.
