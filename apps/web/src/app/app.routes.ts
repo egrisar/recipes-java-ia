@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { RecipeDetail } from './pages/recipes/recipe-detail';
+import { RecipeEdit } from './pages/recipes/recipe-edit';
+import { RecipesList } from './pages/recipes/recipes-list';
 import { authGuard } from './core/auth/auth.guard';
 import { Account } from './pages/account/account';
 import { ForgotPassword } from './pages/forgot-password/forgot-password';
@@ -17,5 +20,9 @@ export const routes: Routes = [
   { path: 'mot-de-passe-oublie', component: ForgotPassword },
   { path: 'reinitialiser-mot-de-passe', component: ResetPassword },
   { path: 'compte', component: Account, canActivate: [authGuard] },
+  { path: 'mes-recettes', component: RecipesList, canActivate: [authGuard] },
+  { path: 'recettes/nouvelle', component: RecipeEdit, canActivate: [authGuard] },
+  { path: 'recettes/:id', component: RecipeDetail, canActivate: [authGuard] },
+  { path: 'recettes/:id/modifier', component: RecipeEdit, canActivate: [authGuard] },
   { path: '**', component: NotFound },
 ];
