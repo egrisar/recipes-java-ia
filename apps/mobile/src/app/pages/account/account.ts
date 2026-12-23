@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { AuthService, Me } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-account',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header>
@@ -16,7 +16,8 @@ import { AuthService, Me } from '../../core/auth/auth.service';
         <p>Adresse e-mail : {{ user.email }}</p>
         <p>{{ user.emailVerified ? 'Adresse vérifiée.' : 'Adresse non vérifiée.' }}</p>
       }
-      <ion-button expand="block" (click)="logout()">Se déconnecter</ion-button>
+      <ion-button expand="block" routerLink="/mes-recettes">Mes recettes</ion-button>
+      <ion-button expand="block" fill="outline" (click)="logout()">Se déconnecter</ion-button>
     </ion-content>
   `,
 })

@@ -22,13 +22,33 @@ export function messageForCode(code: string | null): string {
     case 'INVALID_RESET_TOKEN':
       return 'Ce lien de réinitialisation est invalide ou a expiré.';
     case 'EMAIL_NOT_VERIFIED':
-      return "Vérifiez votre adresse e-mail pour continuer.";
+      return 'Vérifiez votre adresse e-mail pour continuer.';
     case 'ACCOUNT_PENDING_DELETION':
       return 'Ce compte est en cours de suppression. Vous pouvez le restaurer.';
     case 'ACCOUNT_UNAVAILABLE':
       return "Ce compte n'est pas disponible.";
     case 'RATE_LIMITED':
       return 'Trop de tentatives. Réessayez plus tard.';
+    case 'CATEGORY_UNAVAILABLE':
+      return 'Une catégorie choisie n\'est plus disponible.';
+    case 'INGREDIENT_UNAVAILABLE':
+      return 'Un ingrédient choisi n\'est plus disponible.';
+    case 'UNIT_UNAVAILABLE':
+      return 'Une unité choisie n\'est plus disponible.';
+    case 'DUPLICATE_INGREDIENT':
+      return 'Un ingrédient ne peut être ajouté qu\'une fois.';
+    case 'REFERENCE_ALREADY_EXISTS':
+      return 'Cet élément est déjà proposé et en cours de validation.';
+    case 'REFERENCE_REJECTED':
+      return 'Cet élément a été refusé.';
+    case 'RECIPE_NOT_FOUND':
+      return 'Recette introuvable.';
+    case 'INVALID_IMAGE':
+      return 'Image refusée : utilisez une photo JPEG ou PNG.';
+    case 'IMAGE_TOO_LARGE':
+      return 'L\'image dépasse 5 Mo.';
+    case 'VALIDATION_FAILED':
+      return 'Vérifiez les champs du formulaire.';
     default:
       return 'Une erreur est survenue. Réessayez.';
   }
