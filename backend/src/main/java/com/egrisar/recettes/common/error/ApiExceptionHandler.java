@@ -12,6 +12,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -59,6 +60,15 @@ public class ApiExceptionHandler {
     public ProblemDetail handleNotFound(NoResourceFoundException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, "Ressource introuvable.");
+        problem.setTitle("Introuvable");
+        problem.setProperty("code", "NOT_FOUND");
+        return problem;
+    }
+
+    /** Identifiant de chemin mal formé (par exemple un UUID invalide) : traité comme une ressource introuvable. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleBadPathVariable(MethodArgumentTypeMismatchException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Ressource introuvable.");
         problem.setTitle("Introuvable");
         problem.setProperty("code", "NOT_FOUND");
         return problem;
