@@ -7,8 +7,9 @@ import java.util.UUID;
 import com.egrisar.recettes.recipe.domain.Recipe;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface RecipeRepository extends JpaRepository<Recipe, Long> {
+public interface RecipeRepository extends JpaRepository<Recipe, Long>, JpaSpecificationExecutor<Recipe> {
 
     /** Une recette n'est accessible qu'à son propriétaire tant qu'elle n'est pas publiée. */
     Optional<Recipe> findByPublicIdAndOwnerUserId(UUID publicId, Long ownerUserId);

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.egrisar.recettes.common.text.TextNormalizer;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -38,6 +40,9 @@ public class Recipe {
 
     @Column(nullable = false, length = 150)
     private String name;
+
+    @Column(name = "search_name", nullable = false, length = 150)
+    private String searchName;
 
     @Column(length = 2000)
     private String description;
@@ -105,6 +110,7 @@ public class Recipe {
                                Difficulty difficulty, Set<Long> categories,
                                List<RecipeIngredient> lines, List<RecipeStep> stepList) {
         this.name = name;
+        this.searchName = TextNormalizer.normalize(name);
         this.description = description;
         this.preparationMinutes = preparationMinutes;
         this.cookingMinutes = cookingMinutes;
@@ -152,6 +158,10 @@ public class Recipe {
 
     public String getName() {
         return name;
+    }
+
+    public String getSearchName() {
+        return searchName;
     }
 
     public String getDescription() {
