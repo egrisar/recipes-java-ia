@@ -16,6 +16,8 @@ import { RecipeService } from '../../core/recipes/recipe.service';
       <ion-button expand="block" routerLink="/recettes/nouvelle">+ Nouvelle recette</ion-button>
       <ion-button expand="block" fill="outline" routerLink="/recherche">Rechercher</ion-button>
       <ion-button expand="block" fill="outline" routerLink="/preferees">Mes préférées</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/communaute">Découvrir</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/favoris">Mes favoris</ion-button>
       <div class="categories">
         @for (c of categories(); track c.id) {
           <ion-chip [routerLink]="['/recherche']" [queryParams]="{ categoryId: c.id }">{{ c.name }}</ion-chip>

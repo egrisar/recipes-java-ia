@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonTextarea, IonTitle, IonToolbar } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonSelect, IonSelectOption, IonTextarea, IonTitle, IonToolbar } from '@ionic/angular';
 import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
 import { DIFFICULTY_LABELS, RecipeResponse } from '../../core/recipes/recipe.models';
 import { RecipeService } from '../../core/recipes/recipe.service';
 import { CarnetService } from '../../core/carnet/carnet.service';
 import { sharePdf } from '../../core/pdf/pdf-export';
+import { CommunityService, Visibility } from '../../core/community/community.service';
 
 @Component({
   selector: 'app-recipe-detail',
-  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonTextarea],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonTextarea, IonSelect, IonSelectOption],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header>
@@ -39,6 +40,15 @@ import { sharePdf } from '../../core/pdf/pdf-export';
         <ol>
           @for (step of r.steps; track $index) { <li>{{ step }}</li> }
         </ol>
+        <h2>Visibilité</h2>
+        <ion-select label="Qui peut voir cette recette ?" labelPlacement="stacked" [value]="visibility()"
+                    (ionChange)="visibility.set($event.detail.value)">
+          <ion-select-option value="PRIVATE">Privée (moi seulement)</ion-select-option>
+          <ion-select-option value="UNLISTED">Non répertoriée (membres vérifiés avec le lien)</ion-select-option>
+          <ion-select-option value="PUBLIC">Publique (visible dans la communauté)</ion-select-option>
+        </ion-select>
+        <ion-button expand="block" fill="outline" (click)="saveVisibility()" [disabled]="visibility() === r.visibility">Enregistrer la visibilité</ion-button>
+        @if (visibilityMessage()) { <p role="status">{{ visibilityMessage() }}</p> }
         <ion-button expand="block" [routerLink]="['/recettes', r.id, 'cuisine']">Mode cuisine</ion-button>
         <ion-button expand="block" fill="outline" (click)="exportPdf()">Exporter en PDF</ion-button>
         <ion-button expand="block" [routerLink]="['/recettes', r.id, 'modifier']">Modifier</ion-button>
@@ -70,12 +80,15 @@ export class RecipeDetail implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly carnet = inject(CarnetService);
+  private readonly community = inject(CommunityService);
 
   protected readonly labels = DIFFICULTY_LABELS;
   protected readonly recipe = signal<RecipeResponse | null>(null);
   protected readonly photoUrl = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly preferred = signal(false);
+  protected readonly visibility = signal('PRIVATE');
+  protected readonly visibilityMessage = signal<string | null>(null);
   protected readonly noteDraft = signal('');
   protected readonly noteSaved = signal(false);
   protected readonly noteBusy = signal(false);
@@ -87,6 +100,7 @@ export class RecipeDetail implements OnInit {
     this.recipes.get(this.id).subscribe({
       next: (recipe) => {
         this.recipe.set(recipe);
+        this.visibility.set(recipe.visibility);
         this.loadPhoto();
       },
       error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
@@ -148,6 +162,16 @@ export class RecipeDetail implements OnInit {
         this.photoUrl.set(URL.createObjectURL(blob));
       },
       error: () => this.photoUrl.set(null),
+    });
+  }
+
+  protected saveVisibility(): void {
+    this.community.setVisibility(this.id, this.visibility() as Visibility).subscribe({
+      next: () => {
+        this.visibilityMessage.set('Visibilité enregistrée.');
+        this.recipe.update((r) => (r ? { ...r, visibility: this.visibility() } : r));
+      },
+      error: (err) => this.visibilityMessage.set(messageForCode(apiErrorCode(err))),
     });
   }
 
