@@ -145,6 +145,15 @@ public class CommunityService {
         };
     }
 
+    private User verifiedMember(UUID viewerPublicId) {
+        User user = auth.currentUser(viewerPublicId);
+        if (!user.isEmailVerified()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "EMAIL_NOT_VERIFIED",
+                    "Vérifiez votre adresse e-mail pour continuer.");
+        }
+        return user;
+    }
+
     /** Erreur 404 commune : même réponse qu'une recette inexistante. */
     static final class AuthorizationFailures {
 
