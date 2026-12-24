@@ -47,6 +47,16 @@ export function messageForCode(code: string | null): string {
       return 'Image refusée : utilisez une photo JPEG ou PNG.';
     case 'IMAGE_TOO_LARGE':
       return 'L\'image dépasse 5 Mo.';
+    case 'CANNOT_FAVORITE_OWN':
+      return 'Vous ne pouvez pas mettre votre propre recette en favori.';
+    case 'CANNOT_REPORT_OWN':
+      return 'Vous ne pouvez pas signaler votre propre commentaire.';
+    case 'ALREADY_REPORTED':
+      return 'Vous avez déjà signalé ce commentaire.';
+    case 'PROFILE_NOT_FOUND':
+      return 'Profil introuvable.';
+    case 'NOT_FOUND':
+      return 'Élément introuvable.';
     case 'VALIDATION_FAILED':
       return 'Vérifiez les champs du formulaire.';
     default:
