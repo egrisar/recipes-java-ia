@@ -40,12 +40,29 @@ import { DIFFICULTY_LABELS, RecipeResponse } from '../../core/recipes/recipe.mod
       }
       <ul>
         @for (c of comments(); track c.id) {
-          <li>
+          <li [class.hidden-comment]="c.hidden">
             <strong>{{ c.authorName }}</strong> <span class="meta">{{ c.createdAt | date: 'dd/MM/yyyy' }}</span>
-            <p>{{ c.content }}</p>
-            @if (auth.isAuthenticated()) {
-              <button type="button" class="secondary" (click)="report(c)">Signaler</button>
+            @if (c.hidden) { <span class="meta">(masqué)</span> }
+            @if (editing() === c.id) {
+              <textarea [value]="editDraft()" (input)="editDraft.set($any($event.target).value)" rows="3" maxlength="2000"
+                        aria-label="Modifier mon commentaire"></textarea>
+              <button type="button" (click)="saveEdit(c)" [disabled]="!editDraft().trim()">Enregistrer</button>
+              <button type="button" class="secondary" (click)="editing.set(null)">Annuler</button>
+            } @else {
+              <p>{{ c.content }}</p>
             }
+            <div class="actions">
+              @if (c.mine) {
+                <button type="button" class="secondary" (click)="startEdit(c)">Modifier</button>
+                <button type="button" class="secondary" (click)="remove(c)">Supprimer</button>
+              }
+              @if (c.hideable) {
+                <button type="button" class="secondary" (click)="toggleHidden(c)">{{ c.hidden ? 'Réafficher' : 'Masquer' }}</button>
+              }
+              @if (auth.isAuthenticated() && !c.mine) {
+                <button type="button" class="secondary" (click)="report(c)">Signaler</button>
+              }
+            </div>
           </li>
         }
       </ul>
@@ -70,6 +87,9 @@ import { DIFFICULTY_LABELS, RecipeResponse } from '../../core/recipes/recipe.mod
     .meta { color: var(--color-muted); }
     .comments { margin-top: 2rem; }
     .comments li { padding: 0.8rem 0; border-bottom: 1px solid var(--color-border); }
+    .hidden-comment { opacity: 0.6; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .actions button { margin-bottom: 0; }
   `,
 })
 export class CommunityRecipe implements OnInit {
@@ -85,6 +105,8 @@ export class CommunityRecipe implements OnInit {
   protected readonly message = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly draft = new FormControl('', { nonNullable: true });
+  protected readonly editing = signal<string | null>(null);
+  protected readonly editDraft = signal('');
   private id = '';
 
   ngOnInit(): void {
@@ -121,6 +143,38 @@ export class CommunityRecipe implements OnInit {
         this.busy.set(false);
         this.error.set(messageForCode(apiErrorCode(err)));
       },
+    });
+  }
+
+  protected startEdit(comment: Comment): void {
+    this.editing.set(comment.id);
+    this.editDraft.set(comment.content);
+  }
+
+  protected saveEdit(comment: Comment): void {
+    this.community.editComment(comment.id, this.editDraft().trim()).subscribe({
+      next: (updated) => {
+        this.comments.update((list) => list.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)));
+        this.editing.set(null);
+      },
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
+    });
+  }
+
+  protected remove(comment: Comment): void {
+    if (!window.confirm('Supprimer votre commentaire ?')) return;
+    this.community.deleteComment(comment.id).subscribe({
+      next: () => this.comments.update((list) => list.filter((c) => c.id !== comment.id)),
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
+    });
+  }
+
+  /** Masquer ou réafficher : le commentaire reste visible au propriétaire, marqué « masqué ». */
+  protected toggleHidden(comment: Comment): void {
+    const hidden = !comment.hidden;
+    this.community.setCommentHidden(comment.id, hidden).subscribe({
+      next: () => this.comments.update((list) => list.map((c) => (c.id === comment.id ? { ...c, hidden } : c))),
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
     });
   }
 

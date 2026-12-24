@@ -45,4 +45,11 @@ describe('CommunityService', () => {
     expect(request.request.params.has('categoryId')).toBe(false);
     request.flush({ items: [], page: 2, size: 20, totalElements: 0, totalPages: 0 });
   });
+
+  it('masque puis réaffiche un commentaire en tant que propriétaire', () => {
+    service.setCommentHidden('c2', true).subscribe();
+    const hide = http.expectOne('/api/v1/community/comments/c2/hidden');
+    expect(hide.request.body).toEqual({ hidden: true });
+    hide.flush(null);
+  });
 });

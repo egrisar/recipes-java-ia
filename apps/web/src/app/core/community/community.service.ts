@@ -13,6 +13,9 @@ export interface Comment {
   content: string;
   createdAt: string;
   updatedAt: string;
+  mine: boolean;
+  hideable: boolean;
+  hidden: boolean;
 }
 
 export interface ProfilePublic {
