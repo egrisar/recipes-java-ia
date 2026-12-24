@@ -7,6 +7,7 @@ import com.egrisar.recettes.community.api.CommunityDtos.VisibilityRequest;
 import com.egrisar.recettes.community.service.CommunityService;
 import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeResponse;
 import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeSummary;
+import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeSummary;
 import com.egrisar.recettes.recipe.search.RecipeSearchDtos.SearchResponse;
 import com.egrisar.recettes.recipe.search.RecipeSearchService.Criteria;
 
@@ -17,6 +18,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -63,5 +65,22 @@ public class CommunityController {
     @GetMapping("/api/v1/profiles/{pseudo}/recipes")
     public List<RecipeSummary> publicRecipes(@PathVariable String pseudo) {
         return community.publicRecipesOf(pseudo);
+    }
+
+    @PutMapping("/api/v1/community/recipes/{id}/favorite")
+    public ResponseEntity<Void> addFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        community.addFavorite(UUID.fromString(jwt.getSubject()), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/api/v1/community/recipes/{id}/favorite")
+    public ResponseEntity<Void> removeFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        community.removeFavorite(UUID.fromString(jwt.getSubject()), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/api/v1/favorites")
+    public List<RecipeSummary> favorites(@AuthenticationPrincipal Jwt jwt) {
+        return community.myFavorites(UUID.fromString(jwt.getSubject()));
     }
 }

@@ -81,6 +81,9 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | DELETE | `/api/v1/community/comments/{id}` | Supprimer mon commentaire (204, suppression logique) |
 | PUT | `/api/v1/community/comments/{id}/hidden` | Propriétaire de la recette : masquer ou réafficher (`{"hidden": true}`) |
 | POST | `/api/v1/community/comments/{id}/reports` | Signaler un commentaire : `SPAM`, `OFFENSIVE` ou `OTHER` (une fois par membre) |
+| PUT | `/api/v1/community/recipes/{id}/favorite` | Mettre en favori une recette publique d'un autre membre (compte vérifié, 204) |
+| DELETE | `/api/v1/community/recipes/{id}/favorite` | Retirer un favori (204) |
+| GET | `/api/v1/favorites` | Mes favoris encore publics, les plus récents d'abord |
 | GET | `/api/v1/recipes/{id}/pdf` | Export PDF A4 de ma recette (sans les notes personnelles) |
 | GET | `/api/v1/recipes/search?q=&categoryId=&difficulty=&maxPreparationMinutes=&ingredientIds=&sort=&page=&size=` | Recherche dans mon carnet : nom sans accents, filtres, tri (`name`, `updated`, `servings`), pagination (50 max) |
 | PUT | `/api/v1/recipes/{id}/photo` | Photo de recette (multipart `file`, JPEG ou PNG, 5 Mo max) |

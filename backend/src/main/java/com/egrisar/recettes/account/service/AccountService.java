@@ -12,6 +12,7 @@ import com.egrisar.recettes.account.domain.Country;
 import com.egrisar.recettes.account.domain.UserProfile;
 import com.egrisar.recettes.account.persistence.CountryRepository;
 import com.egrisar.recettes.account.persistence.UserProfileRepository;
+import com.egrisar.recettes.community.persistence.FavoriteRepository;
 import com.egrisar.recettes.auth.domain.AccountStatus;
 import com.egrisar.recettes.auth.domain.User;
 import com.egrisar.recettes.auth.persistence.EmailVerificationCodeRepository;
@@ -37,8 +38,9 @@ public class AccountService {
     private final RefreshTokenRepository refreshTokens;
     private final PasswordResetTokenRepository resetTokens;
     private final PasswordEncoder passwordEncoder;
+    private final FavoriteRepository favorites;
 
-    public AccountService(UserRepository users,
+    public AccountService(FavoriteRepository favorites, UserRepository users,
                           UserProfileRepository profiles,
                           CountryRepository countries,
                           EmailVerificationCodeRepository codes,
@@ -52,6 +54,7 @@ public class AccountService {
         this.refreshTokens = refreshTokens;
         this.resetTokens = resetTokens;
         this.passwordEncoder = passwordEncoder;
+        this.favorites = favorites;
     }
 
     /**
@@ -126,6 +129,7 @@ public class AccountService {
             codes.deleteByUserId(id);
             refreshTokens.deleteByUserId(id);
             resetTokens.deleteByUserId(id);
+            favorites.deleteByUserId(id);
             user.anonymize(now);
         }
         return due.size();

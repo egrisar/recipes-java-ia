@@ -5,6 +5,8 @@ import java.util.UUID;
 import java.util.List;
 
 import com.egrisar.recettes.account.domain.UserProfile;
+import com.egrisar.recettes.community.domain.Favorite;
+import com.egrisar.recettes.community.persistence.FavoriteRepository;
 import com.egrisar.recettes.account.persistence.UserProfileRepository;
 import com.egrisar.recettes.auth.domain.User;
 import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeSummary;
@@ -37,9 +39,12 @@ public class CommunityService {
     private final AuthService auth;
     private final UserProfileRepository profiles;
     private final RecipeSearchService search;
+    private final FavoriteRepository favorites;
 
     public CommunityService(RecipeRepository recipes, RecipeService recipeService, AuthService auth,
-                            UserProfileRepository profiles, RecipeSearchService search) {
+                            UserProfileRepository profiles, RecipeSearchService search,
+                            FavoriteRepository favorites) {
+        this.favorites = favorites;
         this.recipes = recipes;
         this.recipeService = recipeService;
         this.auth = auth;
@@ -74,6 +79,45 @@ public class CommunityService {
                 .filter(r -> r.getOwnerUserId().equals(owner.getId()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RECIPE_NOT_FOUND", "Recette introuvable."));
         recipe.changeVisibility(visibility);
+        // F20 : une recette qui n'est plus publique ne reste dans les favoris de personne.
+        if (visibility != Visibility.PUBLIC) {
+            favorites.deleteByRecipeId(recipe.getId());
+        }
+    }
+
+    /** Ajoute une recette publique d'un autre membre à mes favoris (référence, pas de copie). */
+    @Transactional
+    public void addFavorite(UUID viewerPublicId, UUID recipePublicId) {
+        User viewer = verifiedMember(viewerPublicId);
+        Recipe recipe = recipes.findByPublicId(recipePublicId)
+                .filter(r -> r.getVisibility() == Visibility.PUBLIC)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RECIPE_NOT_FOUND", "Recette introuvable."));
+        if (recipe.getOwnerUserId().equals(viewer.getId())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CANNOT_FAVORITE_OWN", "Une recette à vous est déjà dans votre carnet.");
+        }
+        if (favorites.findByUserIdAndRecipeId(viewer.getId(), recipe.getId()).isEmpty()) {
+            favorites.save(new Favorite(viewer.getId(), recipe.getId()));
+        }
+    }
+
+    @Transactional
+    public void removeFavorite(UUID viewerPublicId, UUID recipePublicId) {
+        User viewer = auth.currentUser(viewerPublicId);
+        recipes.findByPublicId(recipePublicId).ifPresent(recipe ->
+                favorites.findByUserIdAndRecipeId(viewer.getId(), recipe.getId()).ifPresent(favorites::delete));
+    }
+
+    /** Mes favoris encore publics, les plus récents d'abord. */
+    @Transactional(readOnly = true)
+    public List<RecipeSummary> myFavorites(UUID viewerPublicId) {
+        User viewer = auth.currentUser(viewerPublicId);
+        return favorites.findByUserIdOrderByCreatedAtDesc(viewer.getId()).stream()
+                .map(f -> recipes.findById(f.getRecipeId()))
+                .flatMap(java.util.Optional::stream)
+                .filter(r -> r.getVisibility() == Visibility.PUBLIC)
+                .map(r -> new RecipeSummary(r.getPublicId(), r.getName(), r.getDifficulty().name(),
+                        r.getServings(), r.getUpdatedAt()))
+                .toList();
     }
 
     /** viewerPublicId est null pour un visiteur non connecté. */
