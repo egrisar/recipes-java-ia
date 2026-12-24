@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonTextarea, IonTitle, IonToolbar } from '@ionic/angular';
 import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
 import { DIFFICULTY_LABELS, RecipeResponse } from '../../core/recipes/recipe.models';
 import { RecipeService } from '../../core/recipes/recipe.service';
+import { CarnetService } from '../../core/carnet/carnet.service';
 
 @Component({
   selector: 'app-recipe-detail',
-  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButton],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonTextarea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ion-header>
@@ -38,7 +39,16 @@ import { RecipeService } from '../../core/recipes/recipe.service';
           @for (step of r.steps; track $index) { <li>{{ step }}</li> }
         </ol>
         <ion-button expand="block" [routerLink]="['/recettes', r.id, 'modifier']">Modifier</ion-button>
+        <ion-button expand="block" fill="outline" (click)="togglePreferred()">
+          {{ preferred() ? '★ Retirer des préférées' : '☆ Marquer comme préférée' }}
+        </ion-button>
         <ion-button expand="block" fill="outline" (click)="remove()">Supprimer</ion-button>
+        <h2>Ma note</h2>
+        <ion-textarea label="Note personnelle" labelPlacement="stacked" [value]="noteDraft()"
+                      (ionInput)="noteDraft.set($any($event).detail.value ?? '')" [autoGrow]="true"></ion-textarea>
+        <ion-button expand="block" (click)="saveNote()" [disabled]="noteBusy()">Enregistrer la note</ion-button>
+        <ion-button expand="block" fill="clear" color="danger" (click)="deleteNote()" [disabled]="!noteSaved()">Supprimer la note</ion-button>
+        @if (noteMessage()) { <p role="status">{{ noteMessage() }}</p> }
       }
       @if (error()) {
         <p role="alert">{{ error() }}</p>
@@ -56,11 +66,17 @@ export class RecipeDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly carnet = inject(CarnetService);
 
   protected readonly labels = DIFFICULTY_LABELS;
   protected readonly recipe = signal<RecipeResponse | null>(null);
   protected readonly photoUrl = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly preferred = signal(false);
+  protected readonly noteDraft = signal('');
+  protected readonly noteSaved = signal(false);
+  protected readonly noteBusy = signal(false);
+  protected readonly noteMessage = signal<string | null>(null);
   private id = '';
 
   ngOnInit(): void {
@@ -73,6 +89,53 @@ export class RecipeDetail implements OnInit {
       error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
     });
     this.destroyRef.onDestroy(() => this.revokePhoto());
+    this.carnet.preferred().subscribe((list) => this.preferred.set(list.some((r) => r.id === this.id)));
+    this.carnet.note(this.id).subscribe({
+      next: (note) => {
+        this.noteDraft.set(note.content);
+        this.noteSaved.set(true);
+      },
+      error: () => this.noteSaved.set(false),
+    });
+  }
+
+  protected togglePreferred(): void {
+    const next = !this.preferred();
+    this.carnet.setPreferred(this.id, next).subscribe({
+      next: () => this.preferred.set(next),
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
+    });
+  }
+
+  protected saveNote(): void {
+    const content = this.noteDraft().trim();
+    if (!content) {
+      this.noteMessage.set("Écrivez une note avant de l'enregistrer.");
+      return;
+    }
+    this.noteBusy.set(true);
+    this.carnet.saveNote(this.id, content).subscribe({
+      next: () => {
+        this.noteBusy.set(false);
+        this.noteSaved.set(true);
+        this.noteMessage.set('Note enregistrée.');
+      },
+      error: (err) => {
+        this.noteBusy.set(false);
+        this.noteMessage.set(messageForCode(apiErrorCode(err)));
+      },
+    });
+  }
+
+  protected deleteNote(): void {
+    this.carnet.deleteNote(this.id).subscribe({
+      next: () => {
+        this.noteDraft.set('');
+        this.noteSaved.set(false);
+        this.noteMessage.set('Note supprimée.');
+      },
+      error: (err) => this.noteMessage.set(messageForCode(apiErrorCode(err))),
+    });
   }
 
   private loadPhoto(): void {
