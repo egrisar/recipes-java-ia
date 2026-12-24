@@ -6,6 +6,7 @@ import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
 import { DIFFICULTY_LABELS, RecipeResponse } from '../../core/recipes/recipe.models';
 import { RecipeService } from '../../core/recipes/recipe.service';
 import { CarnetService } from '../../core/carnet/carnet.service';
+import { sharePdf } from '../../core/pdf/pdf-export';
 
 @Component({
   selector: 'app-recipe-detail',
@@ -38,6 +39,8 @@ import { CarnetService } from '../../core/carnet/carnet.service';
         <ol>
           @for (step of r.steps; track $index) { <li>{{ step }}</li> }
         </ol>
+        <ion-button expand="block" [routerLink]="['/recettes', r.id, 'cuisine']">Mode cuisine</ion-button>
+        <ion-button expand="block" fill="outline" (click)="exportPdf()">Exporter en PDF</ion-button>
         <ion-button expand="block" [routerLink]="['/recettes', r.id, 'modifier']">Modifier</ion-button>
         <ion-button expand="block" fill="outline" (click)="togglePreferred()">
           {{ preferred() ? '★ Retirer des préférées' : '☆ Marquer comme préférée' }}
@@ -145,6 +148,14 @@ export class RecipeDetail implements OnInit {
         this.photoUrl.set(URL.createObjectURL(blob));
       },
       error: () => this.photoUrl.set(null),
+    });
+  }
+
+  protected exportPdf(): void {
+    const name = (this.recipe()?.name ?? 'recette').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'recette';
+    this.recipes.pdf(this.id).subscribe({
+      next: (blob) => void sharePdf(blob, `${name}.pdf`).catch(() => this.error.set("Le PDF n'a pas pu être partagé.")),
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
     });
   }
 

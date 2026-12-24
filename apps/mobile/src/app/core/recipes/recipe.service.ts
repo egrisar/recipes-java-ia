@@ -66,6 +66,11 @@ export class RecipeService {
     return this.http.put<void>(this.url(`/api/v1/recipes/${id}/photo`), form);
   }
 
+  /** Export PDF de ma recette, en blob (le jeton d'authentification doit être envoyé). */
+  pdf(id: string): Observable<Blob> {
+    return this.http.get(this.url(`/api/v1/recipes/${id}/pdf`), { responseType: 'blob' });
+  }
+
   /** Photo récupérée en blob : le jeton d'authentification doit être envoyé. */
   photo(id: string, size: 'thumb' | 'full'): Observable<Blob> {
     return this.http.get(this.url(`/api/v1/recipes/${id}/photo`), {
