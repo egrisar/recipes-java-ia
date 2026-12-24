@@ -4,6 +4,7 @@ import { RecipeEdit } from './pages/recipes/recipe-edit';
 import { RecipesList } from './pages/recipes/recipes-list';
 import { SearchPage } from './pages/carnet/search-page';
 import { PreferredPage } from './pages/carnet/preferred-page';
+import { CookingMode } from './pages/cooking/cooking-mode';
 import { authGuard } from './core/auth/auth.guard';
 import { Account } from './pages/account/account';
 import { ForgotPassword } from './pages/forgot-password/forgot-password';
@@ -28,5 +29,6 @@ export const routes: Routes = [
   { path: 'recettes/nouvelle', component: RecipeEdit, canActivate: [authGuard] },
   { path: 'recettes/:id', component: RecipeDetail, canActivate: [authGuard] },
   { path: 'recettes/:id/modifier', component: RecipeEdit, canActivate: [authGuard] },
+  { path: 'recettes/:id/cuisine', component: CookingMode, canActivate: [authGuard] },
   { path: '**', component: NotFound },
 ];

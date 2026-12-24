@@ -62,6 +62,11 @@ export class RecipeService {
     return this.http.delete<void>(`/api/v1/recipes/${id}/photo`);
   }
 
+  /** Export PDF de ma recette : téléchargé en blob (le jeton est nécessaire). */
+  pdf(id: string): Observable<Blob> {
+    return this.http.get(`/api/v1/recipes/${id}/pdf`, { responseType: 'blob' });
+  }
+
   /** La photo nécessite le token : on la récupère en blob, puis on crée une URL locale. */
   photo(id: string, size: 'thumb' | 'full'): Observable<Blob> {
     return this.http.get(`/api/v1/recipes/${id}/photo`, {

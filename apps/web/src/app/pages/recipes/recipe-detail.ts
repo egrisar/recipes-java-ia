@@ -24,6 +24,8 @@ import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
       @if (r.description) {
         <p>{{ r.description }}</p>
       }
+      <div class="sections">
+      <div>
       <h2>Ingrédients</h2>
       <ul>
         @for (line of r.ingredients; track $index) {
@@ -35,13 +37,19 @@ import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
           </li>
         }
       </ul>
+      </div>
+      <div>
       <h2>Étapes</h2>
       <ol class="steps">
         @for (step of r.steps; track $index) {
           <li>{{ step }}</li>
         }
       </ol>
+      </div>
+      </div>
       <div class="actions">
+        <a class="button-link" [routerLink]="['/recettes', r.id, 'cuisine']">Mode cuisine</a>
+        <button type="button" class="secondary" (click)="downloadPdf()">Télécharger en PDF</button>
         <a [routerLink]="['/recettes', r.id, 'modifier']">Modifier</a>
         <button type="button" class="secondary" (click)="togglePreferred()">
           {{ preferred() ? '★ Retirer des préférées' : '☆ Marquer comme préférée' }}
@@ -78,6 +86,25 @@ import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
     }
     .steps li {
       margin-bottom: var(--space-3);
+    }
+    .sections {
+      display: grid;
+      gap: var(--space-6);
+    }
+    @media (min-width: 48rem) {
+      .sections {
+        grid-template-columns: 1fr 1.6fr;
+      }
+    }
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.75rem 1.4rem;
+      border-radius: 999px;
+      background: var(--color-accent-strong);
+      color: var(--color-paper);
+      border-bottom: none;
+      font-weight: 600;
     }
     .actions {
       display: flex;
@@ -172,6 +199,21 @@ export class RecipeDetail implements OnInit {
         this.photoUrl.set(URL.createObjectURL(blob));
       },
       error: () => this.photoUrl.set(null),
+    });
+  }
+
+  /** Téléchargement du PDF : le blob devient un lien temporaire, révoqué aussitôt après. */
+  protected downloadPdf(): void {
+    this.recipes.pdf(this.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${this.recipe()?.name ?? 'recette'}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
     });
   }
 

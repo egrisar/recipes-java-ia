@@ -41,4 +41,11 @@ describe('RecipeService', () => {
 
     expect(received?.type).toBe('image/jpeg');
   });
+
+  it('télécharge le PDF de ma recette en blob', () => {
+    service.pdf('abc').subscribe();
+    const request = http.expectOne('/api/v1/recipes/abc/pdf');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['%PDF'], { type: 'application/pdf' }));
+  });
 });
