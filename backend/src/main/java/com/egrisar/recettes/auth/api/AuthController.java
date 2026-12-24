@@ -48,7 +48,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
-        rateLimiter.consume("register:" + http.getRemoteAddr(), 50, Duration.ofHours(1));
+        rateLimiter.consume("register:" + http.getRemoteAddr(), properties.registerPerHour(), Duration.ofHours(1));
         auth.register(request.email(), request.password());
         return ResponseEntity.accepted().build();
     }

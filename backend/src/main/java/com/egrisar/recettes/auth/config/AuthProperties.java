@@ -10,5 +10,6 @@ public record AuthProperties(
         @DefaultValue("PT15M") Duration accessTokenTtl,
         @DefaultValue("P30D") Duration refreshTokenTtl,
         @DefaultValue("PT15M") Duration verificationCodeTtl,
-        @DefaultValue("true") boolean cookieSecure) {
+        @DefaultValue("true") boolean cookieSecure,
+        @DefaultValue("50") int registerPerHour) {
 }

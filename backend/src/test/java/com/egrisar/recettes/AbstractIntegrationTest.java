@@ -21,5 +21,7 @@ public abstract class AbstractIntegrationTest {
     @DynamicPropertySource
     static void testProperties(DynamicPropertyRegistry registry) {
         registry.add("app.jwt.secret", () -> "secret-de-test-au-moins-trente-deux-caracteres");
+        // Les tests partagent une même adresse IP et créent beaucoup de comptes : limite relevée.
+        registry.add("app.auth.register-per-hour", () -> "100000");
     }
 }
