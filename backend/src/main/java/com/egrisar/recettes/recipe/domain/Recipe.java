@@ -126,6 +126,12 @@ public class Recipe {
         this.updatedAt = Instant.now();
     }
 
+    /** Publication : PRIVATE, UNLISTED (lien, membres vérifiés) ou PUBLIC. */
+    public void changeVisibility(Visibility visibility) {
+        this.visibility = visibility;
+        this.updatedAt = Instant.now();
+    }
+
     public void changePreferred(boolean preferred) {
         this.preferred = preferred;
         this.updatedAt = Instant.now();

@@ -157,7 +157,9 @@ public class RecipeService {
         }
     }
 
-    private RecipeResponse toResponse(Recipe recipe) {
+    /** Représentation complète, pour un propriétaire ou pour une lecture publique autorisée. */
+    @Transactional(readOnly = true)
+    public RecipeResponse toResponse(Recipe recipe) {
         Map<Long, String> categoryNames = categories.findAllById(recipe.getCategoryIds()).stream()
                 .collect(Collectors.toMap(Category::getId, Category::getName));
         Set<Long> ingredientIds = recipe.getIngredients().stream()

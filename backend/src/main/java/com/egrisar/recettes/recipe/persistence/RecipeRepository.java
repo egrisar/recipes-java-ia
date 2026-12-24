@@ -16,5 +16,7 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long>, JpaSpecif
 
     List<Recipe> findByOwnerUserIdOrderByUpdatedAtDesc(Long ownerUserId);
 
+    Optional<Recipe> findByPublicId(UUID publicId);
+
     List<Recipe> findByOwnerUserIdAndPreferredTrueOrderByUpdatedAtDesc(Long ownerUserId);
 }
