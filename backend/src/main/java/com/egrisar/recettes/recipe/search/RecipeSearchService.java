@@ -12,6 +12,7 @@ import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeSummary;
 import com.egrisar.recettes.recipe.domain.Difficulty;
 import com.egrisar.recettes.recipe.domain.Recipe;
 import com.egrisar.recettes.recipe.domain.RecipeIngredient;
+import com.egrisar.recettes.recipe.domain.Visibility;
 import com.egrisar.recettes.recipe.persistence.RecipeRepository;
 import com.egrisar.recettes.recipe.search.RecipeSearchDtos.SearchResponse;
 
@@ -59,11 +60,21 @@ public class RecipeSearchService {
     @Transactional(readOnly = true)
     public SearchResponse search(UUID ownerPublicId, Criteria criteria) {
         User owner = auth.currentUser(ownerPublicId);
+        return run(specification(owner.getId(), criteria), criteria);
+    }
+
+    /** Recherche communautaire : uniquement les recettes publiques, tous membres confondus. */
+    @Transactional(readOnly = true)
+    public SearchResponse publicSearch(Criteria criteria) {
+        return run(specification(null, criteria), criteria);
+    }
+
+    private SearchResponse run(Specification<Recipe> spec, Criteria criteria) {
         Sort sort = sortFor(criteria.sort());
         int size = Math.min(Math.max(criteria.size(), 1), MAX_PAGE_SIZE);
         PageRequest pageRequest = PageRequest.of(Math.max(criteria.page(), 0), size, sort);
 
-        Page<Recipe> result = recipes.findAll(specification(owner.getId(), criteria), pageRequest);
+        Page<Recipe> result = recipes.findAll(spec, pageRequest);
         List<RecipeSummary> items = result.getContent().stream()
                 .map(r -> new RecipeSummary(r.getPublicId(), r.getName(), r.getDifficulty().name(),
                         r.getServings(), r.getUpdatedAt()))
@@ -84,10 +95,15 @@ public class RecipeSearchService {
         };
     }
 
+    /** ownerId renseigné : mes recettes ; ownerId null : recettes publiques de tous les membres. */
     private static Specification<Recipe> specification(Long ownerId, Criteria criteria) {
         return (Root<Recipe> root, jakarta.persistence.criteria.CriteriaQuery<?> query, CriteriaBuilder cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            predicates.add(cb.equal(root.get("ownerUserId"), ownerId));
+            if (ownerId != null) {
+                predicates.add(cb.equal(root.get("ownerUserId"), ownerId));
+            } else {
+                predicates.add(cb.equal(root.get("visibility"), Visibility.PUBLIC));
+            }
 
             if (criteria.query() != null && !criteria.query().isBlank()) {
                 String normalized = TextNormalizer.normalize(criteria.query());

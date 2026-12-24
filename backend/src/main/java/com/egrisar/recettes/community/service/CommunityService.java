@@ -2,7 +2,15 @@ package com.egrisar.recettes.community.service;
 
 import java.util.UUID;
 
+import java.util.List;
+
+import com.egrisar.recettes.account.domain.UserProfile;
+import com.egrisar.recettes.account.persistence.UserProfileRepository;
 import com.egrisar.recettes.auth.domain.User;
+import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeSummary;
+import com.egrisar.recettes.recipe.search.RecipeSearchDtos.SearchResponse;
+import com.egrisar.recettes.recipe.search.RecipeSearchService;
+import com.egrisar.recettes.recipe.search.RecipeSearchService.Criteria;
 import com.egrisar.recettes.auth.service.AuthService;
 import com.egrisar.recettes.common.error.ApiException;
 import com.egrisar.recettes.recipe.api.RecipeDtos.RecipeResponse;
@@ -27,11 +35,32 @@ public class CommunityService {
     private final RecipeRepository recipes;
     private final RecipeService recipeService;
     private final AuthService auth;
+    private final UserProfileRepository profiles;
+    private final RecipeSearchService search;
 
-    public CommunityService(RecipeRepository recipes, RecipeService recipeService, AuthService auth) {
+    public CommunityService(RecipeRepository recipes, RecipeService recipeService, AuthService auth,
+                            UserProfileRepository profiles, RecipeSearchService search) {
         this.recipes = recipes;
         this.recipeService = recipeService;
         this.auth = auth;
+        this.profiles = profiles;
+        this.search = search;
+    }
+
+    @Transactional(readOnly = true)
+    public SearchResponse publicSearch(Criteria criteria) {
+        return search.publicSearch(criteria);
+    }
+
+    /** Recettes publiques d'un membre, identifié par son pseudo (404 si le profil n'existe pas). */
+    @Transactional(readOnly = true)
+    public List<RecipeSummary> publicRecipesOf(String pseudo) {
+        UserProfile profile = profiles.findByPseudoIgnoreCase(pseudo)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PROFILE_NOT_FOUND", "Profil introuvable."));
+        return recipes.findByOwnerUserIdAndVisibilityOrderByUpdatedAtDesc(profile.getUserId(), Visibility.PUBLIC).stream()
+                .map(r -> new RecipeSummary(r.getPublicId(), r.getName(), r.getDifficulty().name(),
+                        r.getServings(), r.getUpdatedAt()))
+                .toList();
     }
 
     @Transactional

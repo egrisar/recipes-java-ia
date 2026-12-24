@@ -18,5 +18,8 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long>, JpaSpecif
 
     Optional<Recipe> findByPublicId(UUID publicId);
 
+    List<Recipe> findByOwnerUserIdAndVisibilityOrderByUpdatedAtDesc(Long ownerUserId,
+                                                                   com.egrisar.recettes.recipe.domain.Visibility visibility);
+
     List<Recipe> findByOwnerUserIdAndPreferredTrueOrderByUpdatedAtDesc(Long ownerUserId);
 }
