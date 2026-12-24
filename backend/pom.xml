@@ -23,6 +23,8 @@
     <springdoc.version>3.0.0</springdoc.version>
     <!-- Argon2 nécessite BouncyCastle. À vérifier au premier build. -->
     <bouncycastle.version>1.82</bouncycastle.version>
+    <!-- Génération PDF (lot 5, décision T8). À vérifier au premier build. -->
+    <pdfbox.version>3.0.5</pdfbox.version>
   </properties>
 
   <dependencies>
@@ -64,6 +66,13 @@
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
       <version>${springdoc.version}</version>
+    </dependency>
+
+    <!-- PDF des recettes (lot 5) -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${pdfbox.version}</version>
     </dependency>
 
     <!-- Tests -->

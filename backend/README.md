@@ -71,6 +71,7 @@ mvn spring-boot:run # démarrage local (PostgreSQL requis)
 | GET | `/api/v1/recipes/{id}` | Ma recette (404 pour une recette d'un autre membre) |
 | PUT | `/api/v1/recipes/{id}` | Remplacer le contenu de ma recette (ingrédients et étapes réordonnés) |
 | DELETE | `/api/v1/recipes/{id}` | Supprimer ma recette (204) |
+| GET | `/api/v1/recipes/{id}/pdf` | Export PDF A4 de ma recette (sans les notes personnelles) |
 | GET | `/api/v1/recipes/search?q=&categoryId=&difficulty=&maxPreparationMinutes=&ingredientIds=&sort=&page=&size=` | Recherche dans mon carnet : nom sans accents, filtres, tri (`name`, `updated`, `servings`), pagination (50 max) |
 | PUT | `/api/v1/recipes/{id}/photo` | Photo de recette (multipart `file`, JPEG ou PNG, 5 Mo max) |
 | GET | `/api/v1/recipes/{id}/photo?size=thumb` | Photo de ma recette (`full` par défaut, `thumb` = 400 px) |
