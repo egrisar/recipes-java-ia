@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DIFFICULTY_LABELS, RecipeSummary } from '../../core/recipes/recipe.models';
+import { CategoryItem, DIFFICULTY_LABELS, RecipeSummary } from '../../core/recipes/recipe.models';
 import { RecipeService } from '../../core/recipes/recipe.service';
 
 @Component({
@@ -9,7 +9,16 @@ import { RecipeService } from '../../core/recipes/recipe.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Mes recettes</h1>
-    <p><a routerLink="/recettes/nouvelle">+ Nouvelle recette</a></p>
+    <p>
+      <a routerLink="/recettes/nouvelle">+ Nouvelle recette</a> ·
+      <a routerLink="/recherche">Rechercher</a> ·
+      <a routerLink="/preferees">Mes préférées</a>
+    </p>
+    <nav class="categories" aria-label="Catégories">
+      @for (c of categories(); track c.id) {
+        <a class="chip" [routerLink]="['/recherche']" [queryParams]="{ categoryId: c.id }">{{ c.name }}</a>
+      }
+    </nav>
     @if (loading()) {
       <p role="status">Chargement…</p>
     } @else if (recipes().length === 0) {
@@ -29,6 +38,8 @@ import { RecipeService } from '../../core/recipes/recipe.service';
     }
   `,
   styles: `
+    .categories { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .chip { padding: 0.25rem 0.7rem; border-radius: 999px; background: rgba(219, 84, 97, 0.12); border-bottom: none; }
     .recipe-list {
       list-style: none;
       padding: 0;
@@ -54,9 +65,11 @@ export class RecipesList {
   protected readonly labels = DIFFICULTY_LABELS;
   protected readonly recipes = signal<RecipeSummary[]>([]);
   protected readonly loading = signal(true);
+  protected readonly categories = signal<CategoryItem[]>([]);
   protected readonly error = signal<string | null>(null);
 
   constructor() {
+    this.recipes$.categories().subscribe((list) => this.categories.set(list));
     this.recipes$.mine().subscribe({
       next: (list) => {
         this.recipes.set(list);

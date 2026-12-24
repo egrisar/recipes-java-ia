@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DIFFICULTY_LABELS, RecipeResponse } from '../../core/recipes/recipe.models';
 import { RecipeService } from '../../core/recipes/recipe.service';
+import { CarnetService } from '../../core/carnet/carnet.service';
 import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
 
 @Component({
@@ -42,8 +43,21 @@ import { apiErrorCode, messageForCode } from '../../core/errors/api-error';
       </ol>
       <div class="actions">
         <a [routerLink]="['/recettes', r.id, 'modifier']">Modifier</a>
+        <button type="button" class="secondary" (click)="togglePreferred()">
+          {{ preferred() ? '★ Retirer des préférées' : '☆ Marquer comme préférée' }}
+        </button>
         <button type="button" class="secondary" (click)="remove()">Supprimer</button>
       </div>
+      <section class="note">
+        <h2>Ma note</h2>
+        <textarea [value]="noteDraft()" (input)="noteDraft.set($any($event.target).value)" rows="3" maxlength="5000"
+                  aria-label="Ma note personnelle"></textarea>
+        <div class="actions">
+          <button type="button" (click)="saveNote()" [disabled]="noteBusy()">Enregistrer la note</button>
+          <button type="button" class="secondary" (click)="deleteNote()" [disabled]="!noteSaved()">Supprimer la note</button>
+        </div>
+        @if (noteMessage()) { <p role="status">{{ noteMessage() }}</p> }
+      </section>
     }
     @if (error()) {
       <p role="alert">{{ error() }}</p>
@@ -78,11 +92,17 @@ export class RecipeDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly carnet = inject(CarnetService);
 
   protected readonly labels = DIFFICULTY_LABELS;
   protected readonly recipe = signal<RecipeResponse | null>(null);
   protected readonly photoUrl = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly preferred = signal(false);
+  protected readonly noteDraft = signal('');
+  protected readonly noteSaved = signal(false);
+  protected readonly noteBusy = signal(false);
+  protected readonly noteMessage = signal<string | null>(null);
   private id = '';
 
   ngOnInit(): void {
@@ -95,6 +115,53 @@ export class RecipeDetail implements OnInit {
       error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
     });
     this.destroyRef.onDestroy(() => this.revokePhoto());
+    this.carnet.preferred().subscribe((list) => this.preferred.set(list.some((r) => r.id === this.id)));
+    this.carnet.note(this.id).subscribe({
+      next: (note) => {
+        this.noteDraft.set(note.content);
+        this.noteSaved.set(true);
+      },
+      error: () => this.noteSaved.set(false),
+    });
+  }
+
+  protected togglePreferred(): void {
+    const next = !this.preferred();
+    this.carnet.setPreferred(this.id, next).subscribe({
+      next: () => this.preferred.set(next),
+      error: (err) => this.error.set(messageForCode(apiErrorCode(err))),
+    });
+  }
+
+  protected saveNote(): void {
+    const content = this.noteDraft().trim();
+    if (!content) {
+      this.noteMessage.set('Écrivez une note avant de l\'enregistrer.');
+      return;
+    }
+    this.noteBusy.set(true);
+    this.carnet.saveNote(this.id, content).subscribe({
+      next: () => {
+        this.noteBusy.set(false);
+        this.noteSaved.set(true);
+        this.noteMessage.set('Note enregistrée.');
+      },
+      error: (err) => {
+        this.noteBusy.set(false);
+        this.noteMessage.set(messageForCode(apiErrorCode(err)));
+      },
+    });
+  }
+
+  protected deleteNote(): void {
+    this.carnet.deleteNote(this.id).subscribe({
+      next: () => {
+        this.noteDraft.set('');
+        this.noteSaved.set(false);
+        this.noteMessage.set('Note supprimée.');
+      },
+      error: (err) => this.noteMessage.set(messageForCode(apiErrorCode(err))),
+    });
   }
 
   /** Une recette sans photo répond 404 : on n'affiche simplement rien. */
