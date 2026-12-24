@@ -17,6 +17,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.springframework.stereotype.Component;
 
 /**
@@ -147,31 +148,31 @@ public class RecipePdfRenderer {
         }
 
         void title(String text) throws IOException {
-            write(text, PDType1Font.HELVETICA_BOLD, TITLE_SIZE, 28f);
+            write(text, Standard14Fonts.FontName.HELVETICA_BOLD, TITLE_SIZE, 28f);
         }
 
         void body(String text) throws IOException {
-            write(text, PDType1Font.HELVETICA, BODY_SIZE, LEADING + 4);
+            write(text, Standard14Fonts.FontName.HELVETICA, BODY_SIZE, LEADING + 4);
         }
 
         void paragraph(String text) throws IOException {
-            write(text, PDType1Font.HELVETICA, BODY_SIZE, LEADING);
+            write(text, Standard14Fonts.FontName.HELVETICA, BODY_SIZE, LEADING);
             y -= 6;
         }
 
         void heading(String text) throws IOException {
             ensure(LEADING * 3);
             y -= 10;
-            write(text, PDType1Font.HELVETICA_BOLD, HEADING_SIZE, LEADING + 4);
+            write(text, Standard14Fonts.FontName.HELVETICA_BOLD, HEADING_SIZE, LEADING + 4);
         }
 
         void bullet(String text) throws IOException {
-            write(text, PDType1Font.HELVETICA, BODY_SIZE, LEADING);
+            write(text, Standard14Fonts.FontName.HELVETICA, BODY_SIZE, LEADING);
         }
 
         void footer(String text) throws IOException {
             y -= 20;
-            write(text, PDType1Font.HELVETICA_OBLIQUE, 9f, 12f);
+            write(text, Standard14Fonts.FontName.HELVETICA_OBLIQUE, 9f, 12f);
         }
 
         void close() throws IOException {
@@ -181,7 +182,8 @@ public class RecipePdfRenderer {
             }
         }
 
-        private void write(String text, PDType1Font font, float size, float leading) throws IOException {
+        private void write(String text, Standard14Fonts.FontName name, float size, float leading) throws IOException {
+            PDType1Font font = new PDType1Font(name);
             for (String line : wrap(text, font, size)) {
                 ensure(leading);
                 stream.beginText();
