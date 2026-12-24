@@ -24,6 +24,11 @@ public final class CommentDtos {
     }
 
     /** Pseudo de l'auteur (ou « Membre » sans profil). Jamais d'e-mail. */
-    public record CommentResponse(UUID id, String authorName, String content, Instant createdAt, Instant updatedAt) {
+    /**
+     * Pseudo de l'auteur (ou « Membre » sans profil), jamais d'e-mail.
+     * mine : c'est mon commentaire ; hideable : je suis le propriétaire de la recette ; hidden : masqué par lui.
+     */
+    public record CommentResponse(UUID id, String authorName, String content, Instant createdAt, Instant updatedAt,
+                                  boolean mine, boolean hideable, boolean hidden) {
     }
 }

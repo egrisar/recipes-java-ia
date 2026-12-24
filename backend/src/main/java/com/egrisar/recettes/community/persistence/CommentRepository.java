@@ -14,4 +14,6 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     Optional<Comment> findByPublicId(UUID publicId);
 
     List<Comment> findByRecipeIdAndStatusOrderByCreatedAtAsc(Long recipeId, CommentStatus status);
+
+    List<Comment> findByRecipeIdAndStatusInOrderByCreatedAtAsc(Long recipeId, java.util.Collection<CommentStatus> statuses);
 }

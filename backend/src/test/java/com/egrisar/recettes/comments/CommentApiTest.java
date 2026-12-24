@@ -122,6 +122,22 @@ class CommentApiTest extends AbstractIntegrationTest {
         assertThat(again.body()).contains("ALREADY_REPORTED");
     }
 
+    @Test
+    void chaqueCommentaireIndiqueSiCEstLeMienOuSiJeSuisLeProprietaire() throws IOException, InterruptedException {
+        String owner = registerAndVerify();
+        String author = registerAndVerify();
+        String other = registerAndVerify();
+        String recipe = publicRecipe(owner);
+        send("POST", "/api/v1/community/recipes/" + recipe + "/comments", "{\"content\":\"Indicatif\"}", author);
+
+        assertThat(send("GET", "/api/v1/community/recipes/" + recipe + "/comments", null, author).body())
+                .contains("\"mine\":true").contains("\"hideable\":false");
+        assertThat(send("GET", "/api/v1/community/recipes/" + recipe + "/comments", null, other).body())
+                .contains("\"mine\":false");
+        assertThat(send("GET", "/api/v1/community/recipes/" + recipe + "/comments", null, owner).body())
+                .contains("\"hideable\":true");
+    }
+
     private String publicRecipe(String token) throws IOException, InterruptedException {
         String id = createRecipe(token);
         send("PUT", "/api/v1/recipes/" + id + "/visibility", "{\"visibility\":\"PUBLIC\"}", token);

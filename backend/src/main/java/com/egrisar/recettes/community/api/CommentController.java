@@ -32,8 +32,8 @@ public class CommentController {
     }
 
     @GetMapping("/api/v1/community/recipes/{id}/comments")
-    public List<CommentResponse> list(@PathVariable UUID id) {
-        return comments.list(id);
+    public List<CommentResponse> list(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return comments.list(jwt == null ? null : UUID.fromString(jwt.getSubject()), id);
     }
 
     @PostMapping("/api/v1/community/recipes/{id}/comments")

@@ -46,12 +46,17 @@ public class CommentService {
         this.auth = auth;
     }
 
+    /** Le propriétaire voit aussi les commentaires qu'il a masqués, pour pouvoir les réafficher. */
     @Transactional(readOnly = true)
-    public List<CommentResponse> list(UUID recipePublicId) {
+    public List<CommentResponse> list(UUID viewerPublicId, UUID recipePublicId) {
         Recipe recipe = publicRecipe(recipePublicId);
-        return comments.findByRecipeIdAndStatusOrderByCreatedAtAsc(recipe.getId(), CommentStatus.VISIBLE).stream()
-                .map(c -> new CommentResponse(c.getPublicId(), authorName(c.getAuthorUserId()),
-                        c.getContent(), c.getCreatedAt(), c.getUpdatedAt()))
+        Long viewerId = viewerPublicId == null ? null : auth.currentUser(viewerPublicId).getId();
+        boolean owner = viewerId != null && viewerId.equals(recipe.getOwnerUserId());
+        List<CommentStatus> statuses = owner
+                ? List.of(CommentStatus.VISIBLE, CommentStatus.HIDDEN_BY_OWNER)
+                : List.of(CommentStatus.VISIBLE);
+        return comments.findByRecipeIdAndStatusInOrderByCreatedAtAsc(recipe.getId(), statuses).stream()
+                .map(c -> toResponse(c, viewerId, recipe.getOwnerUserId()))
                 .toList();
     }
 
@@ -60,14 +65,14 @@ public class CommentService {
         User author = verifiedMember(viewerPublicId);
         Recipe recipe = publicRecipe(recipePublicId);
         Comment comment = comments.save(new Comment(recipe.getId(), author.getId(), content.trim()));
-        return toResponse(comment);
+        return toResponse(comment, author.getId(), recipe.getOwnerUserId());
     }
 
     @Transactional
     public CommentResponse edit(UUID viewerPublicId, UUID commentPublicId, String content) {
         Comment comment = visibleOwnComment(viewerPublicId, commentPublicId);
         comment.changeContent(content.trim());
-        return toResponse(comment);
+        return toResponse(comment, viewerIdOf(viewerPublicId), ownerOf(comment));
     }
 
     @Transactional
@@ -143,9 +148,20 @@ public class CommentService {
         return profiles.findById(authorUserId).map(p -> p.getPseudo()).orElse("Membre");
     }
 
-    private CommentResponse toResponse(Comment comment) {
+    private CommentResponse toResponse(Comment comment, Long viewerId, Long recipeOwnerId) {
+        boolean mine = viewerId != null && viewerId.equals(comment.getAuthorUserId());
+        boolean owner = viewerId != null && viewerId.equals(recipeOwnerId);
         return new CommentResponse(comment.getPublicId(), authorName(comment.getAuthorUserId()),
-                comment.getContent(), comment.getCreatedAt(), comment.getUpdatedAt());
+                comment.getContent(), comment.getCreatedAt(), comment.getUpdatedAt(),
+                mine, owner, comment.getStatus() == CommentStatus.HIDDEN_BY_OWNER);
+    }
+
+    private Long viewerIdOf(UUID viewerPublicId) {
+        return viewerPublicId == null ? null : auth.currentUser(viewerPublicId).getId();
+    }
+
+    private Long ownerOf(Comment comment) {
+        return recipes.findById(comment.getRecipeId()).map(Recipe::getOwnerUserId).orElse(null);
     }
 
     private static ApiException notFound() {
