@@ -35,6 +35,10 @@ public class CommentReport {
     protected CommentReport() {
     }
 
+    public String reasonName() {
+        return reason.name();
+    }
+
     public CommentReport(Long commentId, Long reporterUserId, ReportReason reason) {
         this.commentId = commentId;
         this.reporterUserId = reporterUserId;
