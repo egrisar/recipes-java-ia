@@ -57,6 +57,15 @@ export function messageForCode(code: string | null): string {
       return 'Profil introuvable.';
     case 'NOT_FOUND':
       return 'Élément introuvable.';
+    case 'ADMIN_REQUIRED':
+      return 'Cette action est réservée aux administrateurs.';
+    case 'CANNOT_TARGET_SELF':
+      return 'Vous ne pouvez pas agir sur votre propre compte.';
+    case 'CANNOT_DELETE_ADMIN':
+      return 'Retirez d\'abord le rôle administrateur de ce compte.';
+    case 'INVALID_DECISION':
+    case 'INVALID_STATUS':
+      return 'Décision non valide.';
     case 'VALIDATION_FAILED':
       return 'Vérifiez les champs du formulaire.';
     default:

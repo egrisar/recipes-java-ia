@@ -9,6 +9,10 @@ import { CommunitySearch } from './pages/community/community-search';
 import { CommunityRecipe } from './pages/community/community-recipe';
 import { ProfilePage } from './pages/profile/profile-page';
 import { FavoritesPage } from './pages/favorites/favorites-page';
+import { AdminDashboard } from './pages/admin/admin-dashboard';
+import { AdminReferences } from './pages/admin/admin-references';
+import { AdminModeration } from './pages/admin/admin-moderation';
+import { AdminUsers } from './pages/admin/admin-users';
 import { authGuard } from './core/auth/auth.guard';
 import { Account } from './pages/account/account';
 import { ForgotPassword } from './pages/forgot-password/forgot-password';
@@ -38,5 +42,9 @@ export const routes: Routes = [
   { path: 'communaute/recettes/:id', component: CommunityRecipe },
   { path: 'profils/:pseudo', component: ProfilePage },
   { path: 'favoris', component: FavoritesPage, canActivate: [authGuard] },
+  { path: 'administration', component: AdminDashboard, canActivate: [authGuard] },
+  { path: 'administration/referentiels', component: AdminReferences, canActivate: [authGuard] },
+  { path: 'administration/moderation', component: AdminModeration, canActivate: [authGuard] },
+  { path: 'administration/utilisateurs', component: AdminUsers, canActivate: [authGuard] },
   { path: '**', component: NotFound },
 ];

@@ -18,6 +18,9 @@ import { AuthService, Me } from '../../core/auth/auth.service';
         }
       </p>
     }
+    @if (me()?.role === 'ADMIN') {
+      <p><a routerLink="/administration">Administration</a></p>
+    }
     <p><a routerLink="/mes-recettes">Mes recettes</a> · <a routerLink="/recettes/nouvelle">Nouvelle recette</a></p>
     <button type="button" (click)="logout()">Se déconnecter</button>
   `,
