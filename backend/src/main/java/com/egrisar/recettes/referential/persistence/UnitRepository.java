@@ -15,6 +15,8 @@ public interface UnitRepository extends JpaRepository<Unit, Long> {
 
     List<Unit> findByStatus(com.egrisar.recettes.referential.domain.ReferenceStatus status);
 
+    long countByStatus(com.egrisar.recettes.referential.domain.ReferenceStatus status);
+
     @Query("""
             select u from Unit u
             where u.active = true

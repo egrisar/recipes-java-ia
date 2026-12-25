@@ -38,6 +38,22 @@ public class AuditLog {
     protected AuditLog() {
     }
 
+    public String getAction() {
+        return action;
+    }
+
+    public String getTargetType() {
+        return targetType;
+    }
+
+    public String getTargetId() {
+        return targetId;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public AuditLog(Long actorUserId, String action, String targetType, String targetId, String details) {
         this.actorUserId = actorUserId;
         this.action = action;

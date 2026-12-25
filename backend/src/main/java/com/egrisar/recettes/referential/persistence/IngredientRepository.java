@@ -16,6 +16,8 @@ public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
 
     List<Ingredient> findByStatus(com.egrisar.recettes.referential.domain.ReferenceStatus status);
 
+    long countByStatus(com.egrisar.recettes.referential.domain.ReferenceStatus status);
+
     /** Ingrédients approuvés, plus les ingrédients en attente créés par le demandeur. */
     @Query("""
             select i from Ingredient i
