@@ -17,4 +17,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByPublicId(UUID publicId);
 
     List<User> findByStatusAndDeletionScheduledForBefore(AccountStatus status, Instant at);
+
+    List<User> findByEmailContainingIgnoreCase(String email, org.springframework.data.domain.Pageable pageable);
+
+    List<User> findAllBy(org.springframework.data.domain.Pageable pageable);
 }

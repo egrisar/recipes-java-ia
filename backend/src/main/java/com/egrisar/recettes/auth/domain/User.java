@@ -83,6 +83,19 @@ public class User {
         this.updatedAt = Instant.now();
     }
 
+    /** Suspension par l'administrateur : connexion et renouvellement refusés. */
+    public void disable() {
+        this.status = AccountStatus.DISABLED;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Réactivation par l'administrateur (depuis une suspension). */
+    public void enable() {
+        this.status = AccountStatus.ACTIVE;
+        this.deletionScheduledFor = null;
+        this.updatedAt = Instant.now();
+    }
+
     public void cancelDeletion() {
         this.status = AccountStatus.ACTIVE;
         this.deletionScheduledFor = null;
@@ -135,6 +148,10 @@ public class User {
 
     public Instant getEmailVerifiedAt() {
         return emailVerifiedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     public Instant getDeletionScheduledFor() {
