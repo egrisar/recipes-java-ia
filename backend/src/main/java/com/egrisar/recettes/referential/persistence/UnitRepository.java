@@ -13,6 +13,8 @@ public interface UnitRepository extends JpaRepository<Unit, Long> {
 
     Optional<Unit> findByNormalizedName(String normalizedName);
 
+    List<Unit> findByStatus(com.egrisar.recettes.referential.domain.ReferenceStatus status);
+
     @Query("""
             select u from Unit u
             where u.active = true

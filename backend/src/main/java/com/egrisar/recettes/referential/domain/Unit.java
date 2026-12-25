@@ -54,6 +54,11 @@ public class Unit {
         this.createdAt = Instant.now();
     }
 
+    /** Validation ou refus par un administrateur. */
+    public void changeStatus(ReferenceStatus status) {
+        this.status = status;
+    }
+
     public Long getId() {
         return id;
     }
