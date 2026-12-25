@@ -62,7 +62,7 @@ class AdminReferenceApiTest extends AbstractIntegrationTest {
 
         assertThat(send("PUT", "/api/v1/admin/ingredients/" + id + "/decision", "{\"decision\":\"APPROVED\"}", adminToken)
                 .statusCode()).isEqualTo(204);
-        assertThat(send("GET", "/api/v1/ingredients?q=" + name, null, null).body()).contains("\"status\":\"APPROVED\"");
+        assertThat(send("GET", "/api/v1/ingredients?q=" + java.net.URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8), null, null).body()).contains("\"status\":\"APPROVED\"");
 
         Integer traces = jdbc.queryForObject(
                 "select count(*) from audit_logs where action = 'REFERENCE_APPROVED' and target_id = ?", Integer.class, id);
